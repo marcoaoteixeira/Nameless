@@ -46,28 +46,4 @@
 		</Reference>
 	</ItemGroup>
 
-	<ItemGroup>
-		<Compile Update="Dialogs\FileSystem\Resources\FileSystemDialogResources.Designer.cs">
-			<DesignTime>True</DesignTime>
-			<AutoGen>True</AutoGen>
-			<DependentUpon>FileSystemDialogResources.resx</DependentUpon>
-		</Compile>
-		<Compile Update="Dialogs\Message\Resources\MessageDialogResources.Designer.cs">
-			<DesignTime>True</DesignTime>
-			<AutoGen>True</AutoGen>
-			<DependentUpon>MessageDialogResources.resx</DependentUpon>
-		</Compile>
-	</ItemGroup>
-
-	<ItemGroup>
-		<EmbeddedResource Update="Dialogs\FileSystem\Resources\FileSystemDialogResources.resx">
-			<Generator>ResXFileCodeGenerator</Generator>
-			<LastGenOutput>FileSystemDialogResources.Designer.cs</LastGenOutput>
-		</EmbeddedResource>
-		<EmbeddedResource Update="Dialogs\Message\Resources\MessageDialogResources.resx">
-			<Generator>ResXFileCodeGenerator</Generator>
-			<LastGenOutput>MessageDialogResources.Designer.cs</LastGenOutput>
-		</EmbeddedResource>
-	</ItemGroup>
-
 </Project>

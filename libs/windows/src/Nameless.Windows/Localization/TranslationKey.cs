@@ -12,7 +12,7 @@ public static class TranslationKey {
     ///     The separator used to compose a section and a key into a flat
     ///     lookup key.
     /// </summary>
-    public const string Separator = "_";
+    public const char Separator = Nameless.StaticData.Separators.Underscore;
 
     /// <summary>
     ///     Maps an anchor <see cref="Type"/> to its section name: its

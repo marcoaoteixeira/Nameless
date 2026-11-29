@@ -46,7 +46,7 @@ public class WordDocumentReader : IDocumentReader {
             result = document.GetContent(formatted: false);
         }
         catch (Exception ex) {
-            CommonLog.Error(_logger, ex.Message, ex, tag: GetType().Tag);
+            Log.GetDocumentContentFailure(_logger, path, ex);
 
             result = Error.Failure(ex.Message, ex: ex);
         }

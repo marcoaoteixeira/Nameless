@@ -7,11 +7,10 @@ namespace Nameless.Auth.OAuth;
 ///     requests (grant, scope, code, ...) goes in
 ///     <see cref="OAuthTokenRequest"/>.
 /// </summary>
-[ConfigurationSectionName("OAuthClient")]
+[ConfigurationSectionKey("OAuth:Client")]
 public sealed class OAuthClientOptions {
     /// <summary>
-    ///     URL of the Token Endpoint. Must be HTTPS, except for loopback
-    ///     addresses.
+    ///     URL of the Token Endpoint. Must be HTTPS, except for loopback addresses.
     /// </summary>
     public Uri TokenEndpoint { get; set; } = null!;
 
@@ -31,55 +30,4 @@ public sealed class OAuthClientOptions {
     ///     <see cref="ClientAuthenticationType.ClientSecretBasic"/>.
     /// </summary>
     public ClientAuthenticationType ClientAuthentication { get; set; } = ClientAuthenticationType.ClientSecretBasic;
-
-    /// <summary>
-    ///     Margin before expiration at which the cache renews the token.
-    ///     Defaults to 60 s.
-    /// </summary>
-    /// <exception cref="ArgumentOutOfRangeException">
-    ///     The value is negative.
-    /// </exception>
-    public TimeSpan ClockSkew { get; set; } = TimeSpan.FromSeconds(60);
-
-    /// <summary>
-    ///     Checks that the configuration is complete and secure.
-    /// </summary>
-    /// <exception cref="InvalidOperationException">
-    ///     A required value is missing or the endpoint uses insecure HTTP.
-    /// </exception>
-    internal OAuthClientOptions Validate() {
-        if (TokenEndpoint is null || !TokenEndpoint.IsAbsoluteUri) {
-            throw new InvalidOperationException(
-                $"{nameof(TokenEndpoint)} must be an absolute URI."
-            );
-        }
-
-        // The client secret and the tokens travel through this endpoint;
-        // plain HTTP only makes sense in local development.
-        if (TokenEndpoint.Scheme != Uri.UriSchemeHttps && !TokenEndpoint.IsLoopback) {
-            throw new InvalidOperationException(
-                $"{nameof(TokenEndpoint)} must use HTTPS (HTTP is only allowed for loopback addresses)."
-            );
-        }
-
-        if (string.IsNullOrWhiteSpace(ClientId)) {
-            throw new InvalidOperationException(
-                $"{nameof(ClientId)} is required."
-            );
-        }
-
-        if (ClientAuthentication != ClientAuthenticationType.None && string.IsNullOrEmpty(ClientSecret)) {
-            throw new InvalidOperationException(
-                $"{nameof(ClientSecret)} is required unless {nameof(ClientAuthentication)} is {nameof(ClientAuthenticationType.None)}."
-            );
-        }
-
-        if (ClockSkew < TimeSpan.Zero) {
-            throw new InvalidOperationException(
-                $"{nameof(ClockSkew)} cannot be a negative value."
-            );
-        }
-
-        return this;
-    }
 }

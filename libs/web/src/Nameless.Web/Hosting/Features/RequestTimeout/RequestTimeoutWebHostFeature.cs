@@ -12,7 +12,7 @@ namespace Nameless.Web.Hosting.Features.RequestTimeout;
 /// <summary>
 ///     Registers request timeouts, configured through the configuration, and uses their middleware.
 /// </summary>
-public class RequestTimeoutWebHostFeature : HostFeature<RequestTimeoutFeatureOptions>, IWebHostFeature {
+public class RequestTimeoutWebHostFeature : HostFeature<RequestTimeoutWebHostFeatureOptions>, IWebHostFeature {
     /// <inheritdoc />
     public override void Register(IHostApplicationBuilder builder, HostFeatureContext context) {
         var options = ActionHelper.FromDelegate(ConfigureFeature);

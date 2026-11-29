@@ -12,7 +12,7 @@ namespace Nameless.Web.Hosting.Features.Telemetry;
 /// <summary>
 ///     Registers OpenTelemetry (tracing, metrics and logging).
 /// </summary>
-public class OpenTelemetryWebHostFeature : HostFeature<OpenTelemetryFeatureOptions> {
+public class OpenTelemetryWebHostFeature : HostFeature<OpenTelemetryWebHostFeatureOptions> {
     /// <inheritdoc />
     public override void Register(IHostApplicationBuilder builder, HostFeatureContext context) {
         var options = ActionHelper.FromDelegate(ConfigureFeature);
@@ -21,7 +21,7 @@ public class OpenTelemetryWebHostFeature : HostFeature<OpenTelemetryFeatureOptio
         SetOpenTelemetry(builder, options);
     }
 
-    private static void SetOpenTelemetryLogger(IHostApplicationBuilder self, OpenTelemetryFeatureOptions featureOptions) {
+    private static void SetOpenTelemetryLogger(IHostApplicationBuilder self, OpenTelemetryWebHostFeatureOptions featureOptions) {
         if (!featureOptions.UseOpenTelemetryLogging) { return; }
 
         self.Logging.AddOpenTelemetry(featureOptions.ConfigureOpenTelemetryLogging ?? (options => {
@@ -30,7 +30,7 @@ public class OpenTelemetryWebHostFeature : HostFeature<OpenTelemetryFeatureOptio
         }));
     }
 
-    private static void SetOpenTelemetry(IHostApplicationBuilder self, OpenTelemetryFeatureOptions featureOptions) {
+    private static void SetOpenTelemetry(IHostApplicationBuilder self, OpenTelemetryWebHostFeatureOptions featureOptions) {
         var builder = self.Services.AddOpenTelemetry();
 
         builder
@@ -71,7 +71,7 @@ public class OpenTelemetryWebHostFeature : HostFeature<OpenTelemetryFeatureOptio
             })
             .ConfigureResource(featureOptions.ConfigureResources);
 
-        var exporterEndpoint = self.Configuration[WebConstants.OpenTelemetry.ExporterEndpointConfigKey];
+        var exporterEndpoint = self.Configuration[StaticData.OpenTelemetry.ExporterEndpointConfigKey];
         if (!string.IsNullOrWhiteSpace(exporterEndpoint)) {
             builder.UseOtlpExporter();
         }

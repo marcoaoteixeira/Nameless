@@ -9,7 +9,7 @@ namespace Nameless.Hosting.Features.FileManager;
 /// <summary>
 ///     Physical File Manager Host Feature
 /// </summary>
-public class PhysicalFileManagerHostFeature : HostFeature<PhysicalFileManagerFeatureOptions> {
+public class PhysicalFileManagerHostFeature : HostFeature<PhysicalFileManagerHostFeatureOptions> {
     /// <inheritdoc />
     public override void Register(IHostApplicationBuilder builder, HostFeatureContext context) {
         var options = ActionHelper.FromDelegate(ConfigureFeature);
@@ -22,7 +22,15 @@ public class PhysicalFileManagerHostFeature : HostFeature<PhysicalFileManagerFea
             return;
         }
 
+        if (options.Roots.TryGetValue(string.Empty, out var output)) {
+            builder.Services.TryAddSingleton<IFileManager>(
+                instance: new PhysicalFileManager(output)
+            );
+        }
+
         foreach (var root in options.Roots) {
+            if (string.IsNullOrWhiteSpace(root.Key)) { continue; }
+
             builder.Services.TryAddKeyedSingleton<IFileManager>(
                 serviceKey: root.Key,
                 instance: new PhysicalFileManager(root.Value)

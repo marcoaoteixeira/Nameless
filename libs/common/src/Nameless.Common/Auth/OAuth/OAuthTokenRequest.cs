@@ -27,15 +27,20 @@ public abstract record OAuthTokenRequest {
     /// </param>
     internal abstract void WriteParameters(IDictionary<string, string> form);
 
-    /// <summary>Log-safe representation: never includes codes, secrets, or refresh tokens.</summary>
-    /// <returns>The type name and grant.</returns>
+    /// <summary>
+    ///     Log-safe representation: never includes codes, secrets, or refresh
+    ///     tokens.
+    /// </summary>
+    /// <returns>
+    ///     The type name and grant.
+    /// </returns>
     public sealed override string ToString() {
         return $"{GetType().Name} {{ GrantType = {GrantType} }}";
     }
 
     /// <summary>
-    ///     Adds the parameter only if it has a value, so empty fields are
-    ///     not sent to the server.
+    ///     Adds the parameter only if it has a value, so empty fields are not sent
+    ///     to the server.
     /// </summary>
     /// <param name="form">
     ///     Form to fill.

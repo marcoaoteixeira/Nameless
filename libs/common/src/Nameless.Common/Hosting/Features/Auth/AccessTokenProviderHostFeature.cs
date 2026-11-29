@@ -1,10 +1,7 @@
-﻿using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Nameless.Auth;
-using Nameless.Auth.OAuth;
-using Nameless.Configuration;
 using Nameless.Helpers;
 
 namespace Nameless.Hosting.Features.Auth;
@@ -12,15 +9,9 @@ namespace Nameless.Hosting.Features.Auth;
 /// <summary>
 ///     Access Token Provider Host Feature
 /// </summary>
-public abstract class AccessTokenProviderHostFeature<TRequest> : HostFeature<AccessTokenProviderFeatureOptions<TRequest>> where TRequest : notnull {
+public abstract class AccessTokenProviderHostFeature<TRequest> : HostFeature<AccessTokenProviderHostFeatureOptions<TRequest>> where TRequest : notnull {
     /// <inheritdoc />
     public override void Register(IHostApplicationBuilder builder, HostFeatureContext context) {
-        // The options are read at registration time so configuration errors show up at startup.
-        _ = builder.Configuration
-                   .GetSectionFor<OAuthClientOptions>()
-                   .GetOrThrow<OAuthClientOptions>()
-                   .Validate();
-
         var featureOptions = ActionHelper.FromDelegate(ConfigureFeature);
         var httpClientName = $"token-source:{typeof(TRequest).Name}";
 
@@ -28,14 +19,11 @@ public abstract class AccessTokenProviderHostFeature<TRequest> : HostFeature<Acc
 
         builder.Services.TryAddSingleton<IAccessTokenProvider<TRequest>>(provider => {
             var timeProvider = provider.GetRequiredService<TimeProvider>();
-            var options = provider.GetRequiredService<IConfiguration>()
-                                  .GetSectionFor<OAuthClientOptions>()
-                                  .GetOrThrow<OAuthClientOptions>();
 
             var accessTokenProvider = CreateAccessTokenProvider(provider, httpClientName);
 
             return featureOptions.UseCache
-                ? new CachingAccessTokenProvider<TRequest>(accessTokenProvider, timeProvider, options.ClockSkew, featureOptions.RequestComparer)
+                ? new CachingAccessTokenProvider<TRequest>(accessTokenProvider, timeProvider, featureOptions.ClockSkew, featureOptions.RequestComparer)
                 : accessTokenProvider;
         });
 

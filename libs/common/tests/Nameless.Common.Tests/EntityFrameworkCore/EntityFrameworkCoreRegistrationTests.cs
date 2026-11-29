@@ -20,7 +20,7 @@ public class EntityFrameworkCoreFeatureOptionsTests {
     [Fact]
     public void WithUseDbContextFactory_SetsValue() {
         // arrange
-        var sut = new EntityFrameworkCoreFeatureOptions();
+        var sut = new EntityFrameworkCoreHostFeatureOptions();
 
         // act
         var returned = sut.WithUseDbContextFactory(true);
@@ -35,7 +35,7 @@ public class EntityFrameworkCoreFeatureOptionsTests {
     [Fact]
     public void WithDbContextConfiguration_SetsValue() {
         // arrange
-        var sut = new EntityFrameworkCoreFeatureOptions();
+        var sut = new EntityFrameworkCoreHostFeatureOptions();
         Action<IServiceProvider, DbContextOptionsBuilder> configure = (_, _) => { };
 
         // act
@@ -51,7 +51,7 @@ public class EntityFrameworkCoreFeatureOptionsTests {
     [Fact]
     public void WithInterceptor_Generic_AddsType() {
         // arrange
-        var sut = new EntityFrameworkCoreFeatureOptions();
+        var sut = new EntityFrameworkCoreHostFeatureOptions();
 
         // act
         sut.WithInterceptor<FakeInterceptor>();
@@ -63,7 +63,7 @@ public class EntityFrameworkCoreFeatureOptionsTests {
     [Fact]
     public void WithInterceptor_CalledTwiceWithSameType_AddsOnce() {
         // arrange
-        var sut = new EntityFrameworkCoreFeatureOptions();
+        var sut = new EntityFrameworkCoreHostFeatureOptions();
 
         // act
         sut.WithInterceptor<FakeInterceptor>();
@@ -76,7 +76,7 @@ public class EntityFrameworkCoreFeatureOptionsTests {
     [Fact]
     public void WithInterceptor_WithTypeNotAssignableFromIInterceptor_Throws() {
         // arrange
-        var sut = new EntityFrameworkCoreFeatureOptions();
+        var sut = new EntityFrameworkCoreHostFeatureOptions();
 
         // act & assert
         Assert.Throws<ArgumentException>(() => sut.WithInterceptor(typeof(string)));
@@ -85,7 +85,7 @@ public class EntityFrameworkCoreFeatureOptionsTests {
     [Fact]
     public void WithDatabaseSeeder_Generic_AddsType() {
         // arrange
-        var sut = new EntityFrameworkCoreFeatureOptions().WithUseAssemblyScan(false);
+        var sut = new EntityFrameworkCoreHostFeatureOptions().WithUseAssemblyScan(false);
 
         // act
         sut.WithDatabaseSeeder<FakeDatabaseSeeder>();
@@ -97,7 +97,7 @@ public class EntityFrameworkCoreFeatureOptionsTests {
     [Fact]
     public void WithDatabaseSeeder_CalledTwiceWithSameType_AddsOnce() {
         // arrange
-        var sut = new EntityFrameworkCoreFeatureOptions().WithUseAssemblyScan(false);
+        var sut = new EntityFrameworkCoreHostFeatureOptions().WithUseAssemblyScan(false);
 
         // act
         sut.WithDatabaseSeeder<FakeDatabaseSeeder>();
@@ -110,7 +110,7 @@ public class EntityFrameworkCoreFeatureOptionsTests {
     [Fact]
     public void WithDatabaseSeeder_WithTypeNotAssignableFromIDatabaseSeeder_Throws() {
         // arrange
-        var sut = new EntityFrameworkCoreFeatureOptions();
+        var sut = new EntityFrameworkCoreHostFeatureOptions();
 
         // act & assert
         Assert.Throws<ArgumentException>(() => sut.WithDatabaseSeeder(typeof(string)));

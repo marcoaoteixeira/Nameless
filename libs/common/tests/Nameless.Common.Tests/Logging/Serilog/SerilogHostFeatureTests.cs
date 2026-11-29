@@ -75,7 +75,7 @@ public class SerilogHostFeatureTests {
     [Fact]
     public void SerilogFeatureOptions_WithMethods_SetDelegatesAndOverwriteFlags() {
         // arrange
-        var sut = new SerilogFeatureOptions();
+        var sut = new SerilogHostFeatureOptions();
         Action<IServiceProvider, LoggerSettingsConfiguration> settings = (_, _) => { };
         Action<IServiceProvider, LoggerEnrichmentConfiguration> enrichment = (_, _) => { };
         Action<IServiceProvider, LoggerSinkConfiguration> sink = (_, _) => { };

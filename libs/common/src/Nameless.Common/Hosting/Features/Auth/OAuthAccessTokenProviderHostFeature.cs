@@ -1,8 +1,7 @@
-﻿using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Nameless.Auth;
 using Nameless.Auth.OAuth;
-using Nameless.Configuration;
 
 namespace Nameless.Hosting.Features.Auth;
 
@@ -11,14 +10,22 @@ namespace Nameless.Hosting.Features.Auth;
 /// </summary>
 public sealed class OAuthAccessTokenProviderHostFeature : AccessTokenProviderHostFeature<OAuthTokenRequest> {
     /// <inheritdoc />
-    protected override IAccessTokenProvider<OAuthTokenRequest> CreateAccessTokenProvider(IServiceProvider provider, string httpClientName) {
-        var httpClientFactory = provider.GetRequiredService<IHttpClientFactory>();
-        var timeProvider = provider.GetService<TimeProvider>() ?? TimeProvider.System;
-        var options = provider.GetRequiredService<IConfiguration>()
-                              .GetSectionFor<OAuthClientOptions>()
-                              .GetOrThrow<OAuthClientOptions>()
-                              .Validate();
+    public override void Register(IHostApplicationBuilder builder, HostFeatureContext context) {
+        base.Register(builder, context);
 
-        return new OAuthAccessTokenProvider(httpClientFactory, httpClientName, timeProvider, options);
+        builder.Services.RegisterOptionsWithValidation<
+            OAuthClientOptions,
+            OAuthClientOptionsValidation
+        >(builder.Configuration);
+    }
+
+    /// <inheritdoc />
+    protected override IAccessTokenProvider<OAuthTokenRequest> CreateAccessTokenProvider(IServiceProvider provider, string httpClientName) {
+        return new OAuthAccessTokenProvider(
+            httpClientFactory: provider.GetRequiredService<IHttpClientFactory>(),
+            httpClientName,
+            timeProvider: provider.GetService<TimeProvider>() ?? TimeProvider.System,
+            options: provider.GetOptions<OAuthClientOptions>()
+        );
     }
 }

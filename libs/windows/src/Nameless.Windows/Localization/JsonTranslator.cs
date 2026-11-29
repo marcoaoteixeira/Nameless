@@ -1,4 +1,4 @@
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using System.Globalization;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
@@ -96,11 +96,12 @@ public sealed class JsonTranslator : ITranslator, IDisposable {
             }
 
             var translations = GetTranslations();
+
             if (translations.TryGetValue(key, out var template) && !string.IsNullOrWhiteSpace(template)) {
                 return string.Format(template, parameters);
             }
 
-            CommonLog.Debug(_logger, message: $"Missing key '{key}'", GetType().Tag);
+            Log.MissingTranslationKey(_logger, key);
 
             return $"[{key}]";
         }
@@ -223,42 +224,44 @@ public sealed class JsonTranslator : ITranslator, IDisposable {
     /// </remarks>
     private IReadOnlyDictionary<string, string>? TryParseFile(string key, string json) {
         Dictionary<string, Dictionary<string, string>>? sections;
+
         try { sections = JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, string>>>(json, ParseOptions); }
         catch (JsonException exception) {
-            CommonLog.JsonDeserializationFailure(_logger, typeof(Dictionary<string, Dictionary<string, string>>), exception, tag: key);
+            Log.JsonDeserializationFailure(_logger, typeof(Dictionary<string, Dictionary<string, string>>), key, exception);
 
             return null;
         }
 
         if (sections is null) {
-            CommonLog.Warning(_logger, message: "Translation file deserialized to null — expected a JSON object grouping keys by section.", tag: key);
+            Log.JsonDeserializationNull(_logger, key);
 
             return null;
         }
 
         var flattened = new Dictionary<string, string>();
+
         foreach (var (sectionName, entries) in sections) {
             if (string.IsNullOrWhiteSpace(sectionName)) {
-                CommonLog.Warning(_logger, message: "Section name is null, empty or white space — expected a non-empty section name.", tag: key);
+                Log.SectionNameNullOrWhiteSpace(_logger, key);
 
                 return null;
             }
 
             if (entries is null) {
-                CommonLog.Warning(_logger, message: $"Section '{sectionName}' deserialized to null — expected an object mapping keys to text.", tag: key);
+                Log.SectionEmpty(_logger, sectionName, key);
 
                 return null;
             }
 
             foreach (var (entryKey, entryValue) in entries) {
                 if (string.IsNullOrWhiteSpace(entryKey)) {
-                    CommonLog.Warning(_logger, message: $"Entry key is null, empty or white space in section '{sectionName}' — expected a non-empty key.", tag: key);
+                    Log.EntryKeyNullOrWhiteSpace(_logger, sectionName, key);
 
                     return null;
                 }
 
                 if (string.IsNullOrWhiteSpace(entryValue)) {
-                    CommonLog.Warning(_logger, message: $"Entry value for key '{entryKey}' in section '{sectionName}' is null, empty or white space — expected non-empty text.", tag: key);
+                    Log.EntryValueForKeyNullOrWhiteSpace(_logger, entryKey, sectionName, key);
 
                     return null;
                 }
@@ -266,7 +269,7 @@ public sealed class JsonTranslator : ITranslator, IDisposable {
                 var composedKey = TranslationKey.Compose(sectionName, entryKey);
 
                 if (!flattened.TryAdd(composedKey, entryValue)) {
-                    CommonLog.Warning(_logger, message: $"Composed key '{composedKey}' collides across sections — check section '{sectionName}' and whichever other section also produces that key.", tag: key);
+                    Log.ComposedKeyCollision(_logger, composedKey, sectionName, key);
 
                     return null;
                 }
@@ -285,10 +288,10 @@ public sealed class JsonTranslator : ITranslator, IDisposable {
     ///     picks up the fresh content) without triggering a reload or a
     ///     refresh signal, since nothing currently displayed depends on it.
     /// </summary>
-    private void OnFileChanged(object? sender, TranslationFileChangedEventArgs e) {
+    private void OnFileChanged(object? sender, TranslationFileChangedEventArgs args) {
         lock (_sync) {
-            if (!IsInCurrentFallbackChainLocked(e.Key)) {
-                _fileCache.Remove(e.Key);
+            if (!IsInCurrentFallbackChainLocked(args.Key)) {
+                _fileCache.Remove(args.Key);
 
                 return;
             }
@@ -297,13 +300,13 @@ public sealed class JsonTranslator : ITranslator, IDisposable {
         // File I/O and parsing happen off the lock — they do not touch
         // shared state, and holding _sync across disk reads would block
         // every other culture's lookup/reload for no benefit.
-        if (!_fileProvider.TryRead(e.Key, out var json)) {
-            CommonLog.Warning(_logger, message: "Translation file changed but could not be read; keeping the last known-good state.", tag: e.Key);
+        if (!_fileProvider.TryRead(args.Key, out var json)) {
+            Log.TranslationFileReloadFailure(_logger, args.Key);
 
             return;
         }
 
-        var parsed = TryParseFile(e.Key, json);
+        var parsed = TryParseFile(args.Key, json);
         if (parsed is null) {
             // TryParseFile already logged the reason. Keep the last
             // known-good cached entries and do not fire the refresh
@@ -312,7 +315,7 @@ public sealed class JsonTranslator : ITranslator, IDisposable {
         }
 
         lock (_sync) {
-            _fileCache[e.Key] = parsed;
+            _fileCache[args.Key] = parsed;
             _translations = null; // forces the next lookup to re-merge the fallback chain with the fresh entries
         }
 
@@ -344,6 +347,6 @@ public sealed class JsonTranslator : ITranslator, IDisposable {
             current = current.Parent;
         }
 
-        yield return "default";
+        yield return FileSystemTranslationFileProvider.NeutralLanguageName;
     }
 }

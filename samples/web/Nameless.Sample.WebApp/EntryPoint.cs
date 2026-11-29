@@ -1,9 +1,8 @@
 using Nameless.Hosting;
-using Nameless.Hosting.Features.Auth;
 using Nameless.Sample.WebApp.AutoGenCode;
 using Nameless.Web.Hosting;
 using Nameless.Web.Hosting.Features.Scalar;
-using Nameless.Web.Scalar.Auth.OAuth;
+using Nameless.Web.Scalar.HttpSecurity.OAuth;
 
 namespace Nameless.Sample.WebApp;
 
@@ -14,11 +13,12 @@ public class EntryPoint {
     }
 
     private static void ConfigureFeatures(HostFeatureCollection features) {
-        features.Add(new OAuthAccessTokenProviderHostFeature());
         features.Add(new AppHostFeature());
-        features.Get<ScalarWebHostFeature>().Configure(scalar => scalar.WithScalarOptionsConfiguration(
-            (scalarOpts, ctx) => scalarOpts.SetOAuthHttpSecurity(ctx)
-        ));
+        features.Get<ScalarWebHostFeature>().Configure(
+            scalar => scalar.WithScalarOptionsConfiguration(
+                ScalarHttpSecurityOAuthHelper.Configure
+            )
+        );
     }
 }
 
@@ -30,6 +30,7 @@ internal class AppHostFeature : HostFeature, IWebHostFeature {
     }
 
     public void Use(WebApplication app, HostFeatureContext context) {
+        app.MapScalarProxy();
         app.MapAutoEndpoints();
     }
 }

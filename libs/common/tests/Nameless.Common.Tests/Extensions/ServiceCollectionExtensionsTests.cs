@@ -67,15 +67,15 @@ public class ServiceCollectionExtensionsTests {
     }
 
     [Fact]
-    public void ConfigureOptions_WithDirectSection_UsesSection() {
+    public void ConfigureOptions_WithParentSection_ResolvesOptionsSectionRelativeToIt() {
         // arrange
         var config = new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?> {
-                ["SampleOptions:Value"] = "33"
+                ["Parent:SampleOptions:Value"] = "33"
             })
             .Build();
 
-        var section = config.GetSection("SampleOptions");
+        var section = config.GetSection("Parent");
         var services = new ServiceCollection();
 
         // act
@@ -93,7 +93,7 @@ public class ServiceCollectionExtensionsTests {
         public int Value { get; set; }
     }
 
-    [ConfigurationSectionName("CustomSection")]
+    [ConfigurationSectionKey("CustomSection")]
     private sealed class AttributedOptions {
         public int Value { get; set; }
     }

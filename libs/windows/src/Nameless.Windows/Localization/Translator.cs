@@ -13,8 +13,8 @@ namespace Nameless.Windows.Localization;
 ///     resolves for <typeparamref name="T"/> — the indexer needs no further
 ///     key composition, because that inner translator is already scoped to
 ///     <typeparamref name="T"/>'s section. Registered as an open-generic
-///     singleton by <see cref="TranslatorHostFeature"/>, in the style of
-///     <c>Logger&lt;T&gt;</c>.
+///     singleton by <see cref="TranslatorWinHostFeature"/>, in the style of
+///     <![CDATA[Logger<T>]]>.
 /// </summary>
 /// <typeparam name="T">
 ///     The anchor type whose simple name (arity stripped) maps to the
@@ -27,7 +27,7 @@ namespace Nameless.Windows.Localization;
 ///     would make WPF's <c>PropertyChangedEventManager</c> drop it, because
 ///     it routes by sender. Subscribes to the inner translator lazily, only
 ///     while it has subscribers of its own, so repeated
-///     <c>factory.Create&lt;T&gt;()</c> calls cannot leak handlers.
+///     <![CDATA[factory.Create<T>()]]> calls cannot leak handlers.
 /// </remarks>
 [SkipAssemblyScan]
 public sealed class Translator<T> : ITranslator<T> {

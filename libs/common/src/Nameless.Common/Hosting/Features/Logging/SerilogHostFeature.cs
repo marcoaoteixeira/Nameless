@@ -11,7 +11,7 @@ namespace Nameless.Hosting.Features.Logging;
 /// <summary>
 ///     Registers Serilog features.
 /// </summary>
-public class SerilogHostFeature : HostFeature<SerilogFeatureOptions> {
+public class SerilogHostFeature : HostFeature<SerilogHostFeatureOptions> {
     /// <inheritdoc />
     public override void Register(IHostApplicationBuilder builder, HostFeatureContext context) {
         // Captured now, like every other feature, so a later Configure call
@@ -30,7 +30,7 @@ public class SerilogHostFeature : HostFeature<SerilogFeatureOptions> {
         );
     }
 
-    private static void ConfigureSettings(IServiceProvider provider, LoggerSettingsConfiguration config, SerilogFeatureOptions options) {
+    private static void ConfigureSettings(IServiceProvider provider, LoggerSettingsConfiguration config, SerilogHostFeatureOptions options) {
         if (!options.OverwriteSettingsConfiguration) {
             // Defines from where it should get its configurations.
             config.Configuration(
@@ -42,7 +42,7 @@ public class SerilogHostFeature : HostFeature<SerilogFeatureOptions> {
         options.ConfigureSettings?.Invoke(provider, config);
     }
 
-    private static void ConfigureEnrichment(IServiceProvider provider, LoggerEnrichmentConfiguration config, SerilogFeatureOptions options) {
+    private static void ConfigureEnrichment(IServiceProvider provider, LoggerEnrichmentConfiguration config, SerilogHostFeatureOptions options) {
         if (!options.OverwriteEnrichmentConfiguration) {
             // Enrich the log message with data from other locations.
             config.FromLogContext();
@@ -51,7 +51,7 @@ public class SerilogHostFeature : HostFeature<SerilogFeatureOptions> {
         options.ConfigureEnrichment?.Invoke(provider, config);
     }
 
-    private static void ConfigureSink(IServiceProvider provider, LoggerSinkConfiguration config, SerilogFeatureOptions options) {
+    private static void ConfigureSink(IServiceProvider provider, LoggerSinkConfiguration config, SerilogHostFeatureOptions options) {
         if (!options.OverwriteSinkConfiguration) {
             // Enrich the log message with data from other locations.
             // Write to console sink
@@ -61,7 +61,7 @@ public class SerilogHostFeature : HostFeature<SerilogFeatureOptions> {
         options.ConfigureSink?.Invoke(provider, config);
     }
 
-    private static void ConfigureMinimumLevel(IServiceProvider provider, LoggerMinimumLevelConfiguration config, SerilogFeatureOptions options) {
+    private static void ConfigureMinimumLevel(IServiceProvider provider, LoggerMinimumLevelConfiguration config, SerilogHostFeatureOptions options) {
         if (!options.OverwriteMinimumLevelConfiguration) {
             // Enrich the log message with data from other locations.
             config.Override("Microsoft.AspNetCore.Hosting", LogEventLevel.Warning);

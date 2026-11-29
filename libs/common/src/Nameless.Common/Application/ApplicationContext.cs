@@ -1,5 +1,6 @@
 ﻿using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Nameless.Contracts;
 using Nameless.IO;
 using Nameless.IO.Physical;
 using Nameless.ObjectModel;
@@ -53,8 +54,8 @@ public class ApplicationContext : IApplicationContext {
     // or logger. We want to guarantee that we can use the object during
     // other objects resolution.
     public ApplicationContext(IOptions<ApplicationContextOptions> options, ILogger<ApplicationContext> logger) {
-        _options = options;
-        _logger = logger;
+        _options = Throws.When.Null(options);
+        _logger = Throws.When.Null(logger);
 
         FileManager = CreateApplicationDataFileExplorer();
         Version = GetVersion();
@@ -90,7 +91,7 @@ public class ApplicationContext : IApplicationContext {
 
         try { return new PhysicalFileManager(directoryPath); }
         catch (Exception ex) {
-            CommonLog.Error(_logger, ex.Message, ex, GetType().Tag);
+            Log.SetApplicationDataDirectoryFailure(_logger, directoryPath, ex);
 
             throw;
         }

@@ -11,7 +11,7 @@ namespace Nameless.Web.Hosting.Features.Scalar;
 /// <summary>
 ///     Maps the Scalar API reference.
 /// </summary>
-public class ScalarWebHostFeature : HostFeature<ScalarFeatureOptions>, IWebHostFeature {
+public class ScalarWebHostFeature : HostFeature<ScalarWebHostFeatureOptions>, IWebHostFeature {
     /// <inheritdoc />
     public void Use(WebApplication app, HostFeatureContext context) {
         var options = ActionHelper.FromDelegate(ConfigureFeature);

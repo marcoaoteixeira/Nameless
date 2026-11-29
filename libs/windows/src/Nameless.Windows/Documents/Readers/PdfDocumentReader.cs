@@ -1,7 +1,7 @@
-﻿using System.Text;
-using Microsoft.Extensions.Logging;
+﻿using Microsoft.Extensions.Logging;
 using Nameless.Contracts;
 using Nameless.ObjectModel;
+using System.Text;
 using UglyToad.PdfPig;
 using UglyToad.PdfPig.DocumentLayoutAnalysis.TextExtractor;
 
@@ -53,7 +53,7 @@ public class PdfDocumentReader : IDocumentReader {
         catch (Exception ex) {
             result = Error.Failure(ex.Message, ex: ex);
 
-            CommonLog.Error(_logger, ex.Message, ex, tag: GetType().Tag);
+            Log.GetDocumentContentFailure(_logger, path, ex);
         }
 
         return Task.FromResult(result);

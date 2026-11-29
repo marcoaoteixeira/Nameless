@@ -136,7 +136,7 @@ public partial class MainWindow : INavigationWindow {
 
     private void SetWindowIcon() {
         try { Icon = new BitmapImage(new Uri("pack://application:,,,/Resources/imgs/application_64x64.png")); }
-        catch (Exception ex) { CommonLog.Error(_logger, ex.Message, ex, tag: GetType().Tag); }
+        catch (Exception ex) { _logger.LogWarning(ex.Message, ex); }
     }
 
     private void SubscribeForNotifications() {

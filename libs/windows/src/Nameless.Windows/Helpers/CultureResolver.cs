@@ -28,7 +28,7 @@ public static class CultureResolver {
         try {
             // Normalize "pt_BR" -> "pt-BR"
             var culture = CultureInfo.GetCultureInfo(
-                tag.Trim().Replace(StaticData.Separators.Underscore, StaticData.Separators.Dash)
+                tag.Trim().Replace(Nameless.StaticData.Separators.Underscore, Nameless.StaticData.Separators.Dash)
             );
 
             // With ICU, unknown tags can be used as "makeup culture"

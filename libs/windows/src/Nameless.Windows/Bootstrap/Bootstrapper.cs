@@ -15,7 +15,7 @@ public class Bootstrapper : IBootstrapper {
     private readonly IStep[] _steps;
     private readonly IRetryPipelineFactory _retryPipelineFactory;
     private readonly TimeProvider _timeProvider;
-    private readonly ITranslator _translator;
+    private readonly ITranslator<Bootstrapper> _translator;
     private readonly ILogger<Bootstrapper> _logger;
 
     /// <summary>
@@ -38,7 +38,7 @@ public class Bootstrapper : IBootstrapper {
     ///     The logger used to record execution details and diagnostic
     ///     information.
     /// </param>
-    public Bootstrapper(IEnumerable<IStep> steps, IRetryPipelineFactory retryPipelineFactory, TimeProvider timeProvider, ITranslator translator, ILogger<Bootstrapper> logger) {
+    public Bootstrapper(IEnumerable<IStep> steps, IRetryPipelineFactory retryPipelineFactory, TimeProvider timeProvider, ITranslator<Bootstrapper> translator, ILogger<Bootstrapper> logger) {
         _steps = [.. steps];
         _retryPipelineFactory = retryPipelineFactory;
         _timeProvider = timeProvider;
@@ -51,10 +51,10 @@ public class Bootstrapper : IBootstrapper {
     ///     if one or more steps fail during execution.
     /// </exception>
     public async Task RunAsync(IProgress<StepProgress> progress, CancellationToken cancellationToken) {
-        progress.ReportStart("Bootstrapper", _translator["Bootstrapper_RunAsync_Start"]);
+        progress.ReportStart("Bootstrapper", _translator["RunAsync_Start"]);
         
         var graph = StepExecutionGraphBuilder.Create(_steps);
-        progress.ReportInformation("Bootstrapper", _translator["Bootstrapper_RunAsync_DependencyGraphBuilt"]);
+        progress.ReportInformation("Bootstrapper", _translator["RunAsync_DependencyGraphBuilt"]);
 
         await ExecuteStepsAsync(progress, graph, cancellationToken).SkipContextSync();
 
@@ -63,12 +63,12 @@ public class Bootstrapper : IBootstrapper {
                             .ToArray();
 
         if (failures.Length > 0) {
-            progress.ReportFailure("Bootstrapper", _translator["Bootstrapper_RunAsync_Failure"]);
+            progress.ReportFailure("Bootstrapper", _translator["RunAsync_Failure"]);
 
             throw new BootstrapException("One or more steps failed.", failures);
         }
 
-        progress.ReportComplete("Bootstrapper", _translator["Bootstrapper_RunAsync_Finish"]);
+        progress.ReportComplete("Bootstrapper", _translator["RunAsync_Finish"]);
     }
 
     /// <summary>
@@ -102,7 +102,7 @@ public class Bootstrapper : IBootstrapper {
         try {
             if (node.Step.IsDisabled) { return; }
 
-            progress.ReportStart(node.Step.Name, _translator["Bootstrapper_ExecuteStepWithRetryAsync_StepStart", node.Step.Name]);
+            progress.ReportStart(node.Step.Name, _translator["ExecuteStepWithRetryAsync_StepStart", node.Step.Name]);
 
             var retryPipeline = CreateRetryPipeline(node.Step);
 
@@ -113,14 +113,14 @@ public class Bootstrapper : IBootstrapper {
                 cancellationToken
             ).ConfigureAwait(continueOnCapturedContext: false);
 
-            progress.ReportComplete(node.Step.Name, _translator["Bootstrapper_ExecuteStepWithRetryAsync_StepFinish", node.Step.Name]);
+            progress.ReportComplete(node.Step.Name, _translator["ExecuteStepWithRetryAsync_StepFinish", node.Step.Name]);
         }
         catch (Exception ex) {
             node.Result.Exception = ex;
 
-            progress.ReportFailure(node.Step.Name, _translator["Bootstrapper_ExecuteStepWithRetryAsync_StepFailure", node.Step.Name, ex.Message], ex);
+            progress.ReportFailure(node.Step.Name, _translator["ExecuteStepWithRetryAsync_StepFailure", node.Step.Name, ex.Message], ex);
 
-            CommonLog.Error(_logger, ex.Message, ex, tag: node.Step.DisplayName);
+            Log.StepFailure(_logger, node.Step.DisplayName, ex);
 
             throw;
         }

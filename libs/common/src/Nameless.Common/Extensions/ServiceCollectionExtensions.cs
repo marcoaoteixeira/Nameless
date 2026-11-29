@@ -1,5 +1,7 @@
 ﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Options;
 using Nameless.Configuration;
 
 namespace Nameless;
@@ -19,7 +21,7 @@ public static class ServiceCollectionExtensions {
         /// </summary>
         /// <remarks>
         ///     The section name is determined using the
-        ///     <see cref="ConfigurationSectionNameAttribute"/> applied to the
+        ///     <see cref="ConfigurationSectionKeyAttribute"/> applied to the
         ///     options type, or the type name if the attribute is not
         ///     present. This method simplifies options binding by
         ///     automatically selecting the appropriate configuration section.
@@ -41,14 +43,63 @@ public static class ServiceCollectionExtensions {
         public IServiceCollection ConfigureOptions<TOptions>(IConfiguration? configuration = null) where TOptions : class {
             // solve it fast, if null them apply the empty delegate
             if (configuration is null) {
-                return self.Configure<TOptions>(_ => { });
+                return self.AddOptions<TOptions>().Services;
             }
 
-            var sectionName = ConfigurationSectionNameAttribute.GetSectionName<TOptions>();
+            var section = configuration.GetSectionFor<TOptions>();
 
-            return configuration is IConfigurationSection section && section.Key == sectionName
-                ? self.Configure<TOptions>(section)
-                : self.Configure<TOptions>(configuration.GetSection(sectionName));
+            return self.Configure<TOptions>(section);
+        }
+
+        /// <summary>
+        ///     Registers <typeparamref name="TOptions"/> in the service collection,
+        ///     validated by <typeparamref name="TValidateOptions"/> when the host
+        ///     starts.
+        /// </summary>
+        /// <typeparam name="TOptions">
+        ///     The options type to register. It must be a reference type with a public
+        ///     parameterless constructor so it can be instantiated by the options
+        ///     infrastructure.
+        /// </typeparam>
+        /// <typeparam name="TValidateOptions">
+        ///     The <see cref="IValidateOptions{TOptions}"/> implementation used to
+        ///     validate <typeparamref name="TOptions"/>. It is registered as a
+        ///     singleton and resolved through dependency injection, so it may take
+        ///     dependencies in its constructor as long as they are not scoped services.
+        /// </typeparam>
+        /// <param name="configuration">
+        ///     The configuration used to bind <typeparamref name="TOptions"/>. When
+        ///     provided, the section returned by <![CDATA[GetSectionFor<TOptions>()]]>
+        ///     is bound to the options instance and changes to it are tracked if the
+        ///     underlying provider supports reloading. When <see langword="null"/>, no
+        ///     binding is performed and the options retain their default values or
+        ///     those set by other configuration actions.
+        /// </param>
+        /// <param name="name">
+        ///     The name of the options instance. When <see langword="null"/>,
+        ///     <see cref="Options.DefaultName"/> is used.
+        /// </param>
+        /// <returns>
+        ///     The <see cref="OptionsBuilder{TOptions}"/> for
+        ///     <typeparamref name="TOptions"/>, so that further configuration calls can
+        ///     be chained. Use <see cref="OptionsBuilder{TOptions}.Services"/> to get
+        ///     back to the <see cref="IServiceCollection"/>.
+        /// </returns>
+        public OptionsBuilder<TOptions> RegisterOptionsWithValidation<TOptions, TValidateOptions>(IConfiguration? configuration = null, string? name = null)
+            where TOptions : class
+            where TValidateOptions : class, IValidateOptions<TOptions> {
+
+            self.TryAddEnumerable(
+                ServiceDescriptor.Singleton(typeof(IValidateOptions<TOptions>), typeof(TValidateOptions))
+            );
+
+            var builder = self.AddOptions<TOptions>(name ?? Options.DefaultName);
+
+            if (configuration is not null) {
+                builder.Bind(configuration.GetSectionFor<TOptions>());
+            }
+
+            return builder.ValidateOnStart();
         }
     }
 }

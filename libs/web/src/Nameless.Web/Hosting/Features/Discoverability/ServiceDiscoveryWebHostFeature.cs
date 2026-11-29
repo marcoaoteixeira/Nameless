@@ -8,7 +8,7 @@ namespace Nameless.Web.Hosting.Features.Discoverability;
 /// <summary>
 ///     Registers service discovery (Aspire).
 /// </summary>
-public class ServiceDiscoveryWebHostFeature : HostFeature<ServiceDiscoveryFeatureOptions> {
+public class ServiceDiscoveryWebHostFeature : HostFeature<ServiceDiscoveryWebHostFeatureOptions> {
     /// <inheritdoc />
     public override void Register(IHostApplicationBuilder builder, HostFeatureContext context) {
         var options = ActionHelper.FromDelegate(ConfigureFeature);

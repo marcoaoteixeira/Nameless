@@ -43,7 +43,7 @@ public class PlainTextDocumentReader : IDocumentReader {
             return string.Empty;
         }
         catch (Exception ex) {
-            CommonLog.Error(_logger, ex.Message, ex, tag: GetType().Tag);
+            Log.GetDocumentContentFailure(_logger, path, ex);
 
             return Error.Failure(ex.Message, ex: ex);
         }

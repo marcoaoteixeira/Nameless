@@ -11,7 +11,7 @@ namespace Nameless.Web.Hosting.Features.ExceptionHandling;
 /// <summary>
 ///     Registers the error handling services and uses the exception handler middleware.
 /// </summary>
-public class ExceptionHandlingWebHostFeature : HostFeature<ErrorHandlingFeatureOptions>, IWebHostFeature {
+public class ExceptionHandlingWebHostFeature : HostFeature<ExceptionHandlingWebHostFeatureOptions>, IWebHostFeature {
     /// <inheritdoc />
     public override void Register(IHostApplicationBuilder builder, HostFeatureContext context) {
         var options = ActionHelper.FromDelegate(ConfigureFeature);

@@ -8,7 +8,7 @@ namespace Nameless.Hosting.Features.Workers;
 /// <summary>
 ///     Periodic Worker App Host Feature.
 /// </summary>
-public sealed class PeriodicWorkerHostFeature : HostFeature<PeriodicWorkerFeatureOptions> {
+public sealed class PeriodicWorkerHostFeature : HostFeature<PeriodicWorkerHostFeatureOptions> {
     /// <inheritdoc/>
     public override void Register(IHostApplicationBuilder builder, HostFeatureContext context) {
         var options = ActionHelper.FromDelegate(ConfigureFeature)

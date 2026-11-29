@@ -1,9 +1,9 @@
 ﻿namespace Nameless.Configuration;
 
 /// <summary>
-///     Exception thrown when required configuration is not present.
-///     Use this exception to indicate a missing configuration section or
-///     a missing key within a section.
+///     Exception thrown when required configuration is not present. Use this
+///     exception to indicate a missing configuration section or a missing
+///     key within a section.
 /// </summary>
 public sealed class MissingConfigurationException : Exception {
     /// <summary>
@@ -21,8 +21,7 @@ public sealed class MissingConfigurationException : Exception {
     ///     <see cref="MissingConfigurationException"/> class.
     /// </summary>
     /// <param name="section">
-    ///     The name of the configuration section containing the missing
-    ///     parameter.
+    ///     The name of the configuration section containing the missing parameter.
     /// </param>
     /// <param name="key">
     ///     The name of the missing configuration key.

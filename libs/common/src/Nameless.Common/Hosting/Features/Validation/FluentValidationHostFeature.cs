@@ -10,7 +10,7 @@ namespace Nameless.Hosting.Features.Validation;
 /// <summary>
 ///     FluentValidation Host Feature
 /// </summary>
-public class FluentValidationHostFeature : HostFeature<FluentValidationFeatureOptions> {
+public class FluentValidationHostFeature : HostFeature<FluentValidationHostFeatureOptions> {
     /// <inheritdoc/>
     public override void Register(IHostApplicationBuilder builder, HostFeatureContext context) {
         var options = ActionHelper.FromDelegate(ConfigureFeature)

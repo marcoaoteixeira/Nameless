@@ -1,8 +1,7 @@
-using System.IO;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
-using Nameless.Configuration;
 using Nameless.Testing.Tools.Attributes;
+using System.IO;
 using SysDirectory = System.IO.Directory;
 using SysFile = System.IO.File;
 using SysPath = System.IO.Path;
@@ -28,7 +27,7 @@ public sealed class FileSystemTranslationFileProviderTests : IDisposable {
         SysDirectory.Delete(_rootPath, recursive: true);
     }
 
-    private static FileSystemTranslationFileProvider CreateSut(string? rootPath, TimeSpan? watcherDebounceDelay = null) {
+    private static FileSystemTranslationFileProvider CreateSut(string rootPath, TimeSpan? watcherDebounceDelay = null) {
         return new FileSystemTranslationFileProvider(
             Options.Create(new TranslatorOptions {
                 RootPath = rootPath,
@@ -58,12 +57,12 @@ public sealed class FileSystemTranslationFileProviderTests : IDisposable {
     [Fact]
     public void TryRead_WhenDefaultFileExists_ReturnsTrueAndItsContent() {
         // arrange
-        SysFile.WriteAllText(SysPath.Combine(_rootPath, "default.json"), """{ "Key1": "Text1" }""");
+        SysFile.WriteAllText(SysPath.Combine(_rootPath, "neutral.json"), """{ "Key1": "Text1" }""");
 
         using var sut = CreateSut(_rootPath);
 
         // act
-        var found = sut.TryRead("default", out var content);
+        var found = sut.TryRead("neutral", out var content);
 
         // assert
         Assert.True(found);
@@ -109,12 +108,12 @@ public sealed class FileSystemTranslationFileProviderTests : IDisposable {
 
         SysDirectory.CreateDirectory(absoluteRootPath);
         try {
-            SysFile.WriteAllText(SysPath.Combine(absoluteRootPath, "default.json"), """{ "Key1": "Text1" }""");
+            SysFile.WriteAllText(SysPath.Combine(absoluteRootPath, "neutral.json"), """{ "Key1": "Text1" }""");
 
             using var sut = CreateSut(relativeRootPath);
 
             // act
-            var found = sut.TryRead("default", out var content);
+            var found = sut.TryRead("neutral", out var content);
 
             // assert
             Assert.True(found);
@@ -124,18 +123,13 @@ public sealed class FileSystemTranslationFileProviderTests : IDisposable {
             SysDirectory.Delete(absoluteRootPath, recursive: true);
         }
     }
-
-    [Fact]
-    public void Constructor_WhenRootPathIsNotConfigured_ThrowsMissingConfigurationException() {
-        Assert.Throws<MissingConfigurationException>(() => CreateSut(rootPath: null));
-    }
-
+    
     [Fact]
     public void TryRead_WhenFileIsLockedByAnotherProcess_ReturnsFalse_InsteadOfThrowing() {
         // arrange: an exclusive lock makes File.ReadAllText throw IOException
         // — JsonTranslator's indexer must not crash for every caller just
         // because one culture's file is momentarily locked/unreadable.
-        var path = SysPath.Combine(_rootPath, "default.json");
+        var path = SysPath.Combine(_rootPath, "neutral.json");
 
         SysFile.WriteAllText(path, """{ "Key1": "Text1" }""");
 
@@ -144,7 +138,7 @@ public sealed class FileSystemTranslationFileProviderTests : IDisposable {
         using var stream = SysFile.Open(path, FileMode.Open, FileAccess.Read, FileShare.None);
 
         // act
-        var found = sut.TryRead("default", out var content);
+        var found = sut.TryRead("neutral", out var content);
 
         // assert
         Assert.False(found);
@@ -154,7 +148,7 @@ public sealed class FileSystemTranslationFileProviderTests : IDisposable {
     [Fact]
     public void Changed_WhenAFileIsEditedOnDisk_IsRaisedForThatFilesKey() {
         // arrange
-        var path = SysPath.Combine(_rootPath, "default.json");
+        var path = SysPath.Combine(_rootPath, "neutral.json");
 
         SysFile.WriteAllText(path, """{ "Key1": "Text1" }""");
 
@@ -172,14 +166,14 @@ public sealed class FileSystemTranslationFileProviderTests : IDisposable {
         var delivered = WaitFor(() => raised is not null);
 
         Assert.True(delivered, "Expected Changed to be raised for the edited file within the timeout.");
-        Assert.Equal("default", raised!.Key);
+        Assert.Equal("neutral", raised!.Key);
     }
 
     [Fact]
     public void Changed_WithTwoRapidSuccessiveEditsToTheSameFile_IsRaisedOnlyOnce() {
         // arrange: a debounce window generous enough that two writes
         // performed back-to-back in-process both land inside it.
-        var path = SysPath.Combine(_rootPath, "default.json");
+        var path = SysPath.Combine(_rootPath, "neutral.json");
 
         SysFile.WriteAllText(path, """{ "Key1": "Text1" }""");
 
@@ -214,7 +208,7 @@ public sealed class FileSystemTranslationFileProviderTests : IDisposable {
         var raised = false;
         sut.Changed += (_, _) => raised = true;
 
-        var found = sut.TryRead("default", out var content);
+        var found = sut.TryRead("neutral", out var content);
 
         Assert.False(found);
         Assert.Null(content);
@@ -223,7 +217,7 @@ public sealed class FileSystemTranslationFileProviderTests : IDisposable {
         // creating the directory and dropping a file into it afterward
         // still must never raise Changed for this instance.
         SysDirectory.CreateDirectory(missingRootPath);
-        SysFile.WriteAllText(SysPath.Combine(missingRootPath, "default.json"), """{ "Key1": "Text1" }""");
+        SysFile.WriteAllText(SysPath.Combine(missingRootPath, "neutral.json"), """{ "Key1": "Text1" }""");
 
         WaitFor(() => raised, timeoutMilliseconds: 500);
 

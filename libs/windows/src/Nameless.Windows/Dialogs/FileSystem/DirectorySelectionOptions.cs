@@ -1,6 +1,4 @@
-﻿using Nameless.Windows.Hosting.Features.Dialogs.FileSystem;
-
-namespace Nameless.Windows.Dialogs.FileSystem;
+﻿namespace Nameless.Windows.Dialogs.FileSystem;
 
 /// <summary>
 ///     Directory Selection Options

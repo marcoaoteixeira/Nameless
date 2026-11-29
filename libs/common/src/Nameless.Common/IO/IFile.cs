@@ -66,4 +66,19 @@ public interface IFile {
     ///     The copied <see cref="IFile"/>.
     /// </returns>
     IFile Copy(string destinationRelativePath, bool overwrite);
+
+    /// <summary>
+    ///     Moves the file to the specified destination path.
+    /// </summary>
+    /// <param name="destinationRelativePath">
+    ///     The relative path where the file should be copied.
+    /// </param>
+    /// <param name="overwrite">
+    ///     Whether to overwrite the file if it already exists
+    ///     at the destination.
+    /// </param>
+    /// <returns>
+    ///     The moved <see cref="IFile"/>.
+    /// </returns>
+    IFile Move(string destinationRelativePath, bool overwrite);
 }

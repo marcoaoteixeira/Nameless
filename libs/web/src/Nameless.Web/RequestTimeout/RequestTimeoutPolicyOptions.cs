@@ -6,7 +6,7 @@ namespace Nameless.Web.RequestTimeout;
 /// <summary>
 ///     Request Timeout Policy.
 /// </summary>
-[ConfigurationSectionName("RequestTimeoutPolicies")]
+[ConfigurationSectionKey("RequestTimeoutPolicies")]
 public record RequestTimeoutPolicyOptions {
     /// <summary>
     ///     Gets the timeout to apply to the policy.

@@ -196,14 +196,14 @@ public class PerformApplicationRestoreRequestHandler : IRequestHandler<PerformAp
             await DeleteBackupSiblingsAsync(swaps);
         }
         catch (Exception ex) {
-            CommonLog.Error(_logger, $"Post-commit backup-sibling cleanup failed: {ex.Message}", ex, tag: GetType().Tag);
+            _logger.LogWarning($"Post-commit backup-sibling cleanup failed: {ex.Message}", ex);
         }
 
         try {
             await PublishProgressAsync("Success");
         }
         catch (Exception ex) {
-            CommonLog.Error(_logger, $"Post-commit success notification failed: {ex.Message}", ex, tag: GetType().Tag);
+            _logger.LogWarning($"Post-commit success notification failed: {ex.Message}", ex);
         }
     }
 
@@ -457,7 +457,7 @@ public class PerformApplicationRestoreRequestHandler : IRequestHandler<PerformAp
                     });
                 }
                 catch (Exception publishEx) {
-                    CommonLog.Error(_logger, $"Backup-sibling cleanup warning publish failed for '{swap.BackupPath}': {publishEx.Message}", publishEx, tag: GetType().Tag);
+                    _logger.LogWarning($"Backup-sibling cleanup warning publish failed for '{swap.BackupPath}': {publishEx.Message}", publishEx);
                 }
             }
         }

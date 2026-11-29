@@ -37,7 +37,7 @@ public abstract class PeriodicWorker : BackgroundService {
     protected PeriodicWorker(IConfiguration configuration, ILogger logger) {
         _configuration = Throws.When.Null(configuration);
         _options = new Lazy<PeriodicWorkerOptions>(GetOptions);
-        
+
         Logger = Throws.When.Null(logger);
     }
 
@@ -45,28 +45,24 @@ public abstract class PeriodicWorker : BackgroundService {
     protected sealed override async Task ExecuteAsync(CancellationToken stoppingToken) {
         if (Options.IsDisabled) { return; }
 
-        var tag = GetType().Tag;
-
         using var timer = new PeriodicTimer(Options.Interval);
-        
+
         try {
-            Log.StatusChange(Logger, Name, PeriodicWorkerStatus.Idle, tag);
+            Log.StatusChange(Logger, Name, PeriodicWorkerStatus.Idle);
 
             while (await timer.WaitForNextTickAsync(stoppingToken)) {
-                Log.StatusChange(Logger, Name, PeriodicWorkerStatus.Running, tag);
+                Log.StatusChange(Logger, Name, PeriodicWorkerStatus.Running);
 
                 await DoWorkAsync(stoppingToken);
 
-                Log.StatusChange(Logger, Name, PeriodicWorkerStatus.Idle, tag);
+                Log.StatusChange(Logger, Name, PeriodicWorkerStatus.Idle);
             }
         }
         catch (OperationCanceledException ex) {
-            Log.StatusChange(Logger, Name, PeriodicWorkerStatus.Stopped, tag);
-            CommonLog.Info(Logger, ex.Message, tag);
+            Log.StatusChange(Logger, Name, PeriodicWorkerStatus.Stopped, ex);
         }
         catch (Exception ex) {
-            Log.StatusChange(Logger, Name, PeriodicWorkerStatus.Faulted, tag);
-            CommonLog.Error(Logger, ex.Message, ex, tag);
+            Log.StatusChange(Logger, Name, PeriodicWorkerStatus.Faulted, ex);
 
             throw;
         }
@@ -84,15 +80,8 @@ public abstract class PeriodicWorker : BackgroundService {
     public abstract Task DoWorkAsync(CancellationToken cancellationToken);
 
     private PeriodicWorkerOptions GetOptions() {
-        var options = _configuration.GetSectionFor<PeriodicWorkerOptions>()
-                                    .GetOrThrow<PeriodicWorkerOptions>();
-
-        if (options.Interval <= TimeSpan.Zero) {
-            throw new InvalidOperationException(
-                "Interval must be greater than zero."
-            );
-        }
-
-        return options;
+        return _configuration.GetSectionFor<PeriodicWorkerOptions>()
+                             .GetOrThrow<PeriodicWorkerOptions>()
+                             .Validate();
     }
 }

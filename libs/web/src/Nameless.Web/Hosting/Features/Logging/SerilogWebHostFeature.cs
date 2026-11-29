@@ -33,7 +33,7 @@ public class SerilogWebHostFeature : SerilogHostFeature, IWebHostFeature {
 
     private static void ConfigureSink(IServiceProvider provider, LoggerSinkConfiguration sink) {
         var configuration = provider.GetRequiredService<IConfiguration>();
-        var exporterUrl = configuration[WebConstants.OpenTelemetry.ExporterEndpointConfigKey];
+        var exporterUrl = configuration[StaticData.OpenTelemetry.ExporterEndpointConfigKey];
         if (!string.IsNullOrWhiteSpace(exporterUrl)) {
             sink.OpenTelemetry(opts => opts.Endpoint = exporterUrl);
         }

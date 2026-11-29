@@ -4,7 +4,7 @@ using Nameless.Windows.Localization;
 namespace Nameless.WinApp.Resources.loc;
 
 /// <summary>
-///     Guards the JSON translation files (<c>default.json</c>,
+///     Guards the JSON translation files (<c>neutral.json</c>,
 ///     <c>pt-BR.json</c> — ticket #189, regrouped by section in #197) from
 ///     drifting apart from each other now that the resx source of truth
 ///     they were originally compared against (<c>TranslationJsonParityTests</c>)
@@ -23,7 +23,7 @@ public class TranslationJsonKeyParityTests {
 
     [Fact]
     public void DefaultAndPtBrJson_ShareTheExactSameKeySet() {
-        var defaultKeys = LoadJson("default.json");
+        var defaultKeys = LoadJson("neutral.json");
         var ptBrKeys = LoadJson("pt-BR.json");
 
         Assert.True(defaultKeys.SetEquals(ptBrKeys),
@@ -32,7 +32,7 @@ public class TranslationJsonKeyParityTests {
     }
 
     [Theory]
-    [InlineData("default.json")]
+    [InlineData("neutral.json")]
     [InlineData("pt-BR.json")]
     public void TranslationJsonFile_NoKeyRedundantlyRepeatsItsOwnSectionPrefix(string fileName) {
         // #199: on-disk keys are section-relative — the section name is

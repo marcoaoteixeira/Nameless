@@ -34,15 +34,11 @@ public class IndexProvider : IIndexProvider {
     /// <param name="logger">
     ///     The logger.
     /// </param>
-    public IndexProvider(
-        IAnalyzerProvider analyzerProvider,
-        IFileManager fileManager,
-        IOptions<LuceneOptions> options,
-        ILogger<Index> logger) {
-        _analyzerProvider = analyzerProvider;
-        _fileManager = fileManager;
-        _options = options;
-        _logger = logger;
+    public IndexProvider(IAnalyzerProvider analyzerProvider, IFileManager fileManager, IOptions<LuceneOptions> options, ILogger<Index> logger) {
+        _analyzerProvider = Throws.When.Null(analyzerProvider);
+        _fileManager = Throws.When.Null(fileManager);
+        _options = Throws.When.Null(options);
+        _logger = Throws.When.Null(logger);
     }
 
     /// <summary>
@@ -73,7 +69,7 @@ public class IndexProvider : IIndexProvider {
     public void CloseAll() {
         BlockAccessAfterDispose();
 
-        CloseIndexes(_cache.Values.ToArray());
+        CloseIndexes([.. _cache.Values]);
     }
 
     private void BlockAccessAfterDispose() {
@@ -84,7 +80,7 @@ public class IndexProvider : IIndexProvider {
         if (_disposed) { return; }
 
         if (disposing) {
-            CloseIndexes(_cache.Values.ToArray());
+            CloseIndexes([.. _cache.Values]);
         }
 
         _disposed = true;
@@ -108,7 +104,7 @@ public class IndexProvider : IIndexProvider {
 
     private Index Create(string indexName) {
         var analyzer = _analyzerProvider.GetAnalyzer(indexName);
-        var index = new Index(analyzer, _fileManager, indexName, _options, _logger);
+        var index = new Index(indexName, analyzer, _fileManager, _options, _logger);
 
         index.RegisterDisposeCallback(RemoveFromCache);
 

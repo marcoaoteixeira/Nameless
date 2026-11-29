@@ -1,8 +1,9 @@
-using System.Net;
-using System.Text.Json;
+using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
 using Nameless.Auth.OAuth;
 using Nameless.Auth.Support;
+using System.Net;
+using System.Text.Json;
 
 namespace Nameless.Auth;
 
@@ -12,16 +13,14 @@ public sealed class OAuthAccessTokenProviderTests {
     private static readonly DateTimeOffset Start = new(2026, 10, 10, 12, 0, 0, TimeSpan.Zero);
     private readonly FakeTimeProvider _time = new(Start);
 
-    private OAuthAccessTokenProvider CreateProvider(
-        StubHttpMessageHandler handler,
-        Action<OAuthClientOptions>? tweak = null) {
+    private OAuthAccessTokenProvider CreateProvider(StubHttpMessageHandler handler, Action<OAuthClientOptions>? tweak = null) {
         var options = new OAuthClientOptions {
             TokenEndpoint = new Uri("https://idp.example.com/oauth/token"),
             ClientId = "my-client",
             ClientSecret = "my-secret"
         };
         tweak?.Invoke(options);
-        return new OAuthAccessTokenProvider(new StubHttpClientFactory(handler), "oauth", _time, options);
+        return new OAuthAccessTokenProvider(new StubHttpClientFactory(handler), "oauth", _time, Options.Create(options));
     }
 
     // ---------- Request ----------
@@ -296,59 +295,5 @@ public sealed class OAuthAccessTokenProviderTests {
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(
             () => provider.GetTokenAsync(new ClientCredentialsRequest(), cts.Token).AsTask());
-    }
-
-    // ---------- Options ----------
-
-    [Fact]
-    public void Missing_token_endpoint_is_rejected() {
-        var handler = StubHttpMessageHandler.RespondingWith(OK_JSON);
-
-        Assert.Throws<InvalidOperationException>(() => new OAuthAccessTokenProvider(
-            new StubHttpClientFactory(handler), "oauth", _time, new OAuthClientOptions { ClientId = "id", ClientSecret = "s" }));
-    }
-
-    [Fact]
-    public void Missing_client_id_is_rejected() {
-        var handler = StubHttpMessageHandler.RespondingWith(OK_JSON);
-
-        Assert.Throws<InvalidOperationException>(() => new OAuthAccessTokenProvider(
-            new StubHttpClientFactory(handler), "oauth", _time, new OAuthClientOptions { TokenEndpoint = new Uri("https://idp.example.com/t"), ClientSecret = "s" }));
-    }
-
-    [Fact]
-    public void Plain_http_is_rejected_for_remote_hosts() {
-        var handler = StubHttpMessageHandler.RespondingWith(OK_JSON);
-
-        Assert.Throws<InvalidOperationException>(() => CreateProvider(handler, o => o.TokenEndpoint = new Uri("http://idp.example.com/t")));
-    }
-
-    [Fact]
-    public void Plain_http_is_allowed_for_loopback() {
-        var handler = StubHttpMessageHandler.RespondingWith(OK_JSON);
-
-        var provider = CreateProvider(handler, o => o.TokenEndpoint = new Uri("http://localhost:5000/t"));
-
-        Assert.NotNull(provider);
-    }
-
-    [Fact]
-    public void Client_secret_is_required_unless_the_client_is_public() {
-        var handler = StubHttpMessageHandler.RespondingWith(OK_JSON);
-
-        Assert.Throws<InvalidOperationException>(() => CreateProvider(handler, o => o.ClientSecret = null));
-        Assert.NotNull(CreateProvider(handler, o => {
-            o.ClientSecret = null;
-            o.ClientAuthentication = ClientAuthenticationType.None;
-        }));
-    }
-
-    [Fact]
-    public void Negative_clock_skew_is_rejected() {
-        var options = new OAuthClientOptions();
-
-        Assert.Throws<InvalidOperationException>(
-            options.Validate
-        );
     }
 }

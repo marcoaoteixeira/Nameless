@@ -57,7 +57,7 @@ public sealed class JsonTranslatorFileSystemWatcherIntegrationTests : IDisposabl
     [Fact]
     public void EditingTheCurrentCultureFileOnDisk_RefreshesJsonTranslatorLookupsAndRaisesIndexerPropertyChanged_WithNoRestart() {
         // arrange
-        SysFile.WriteAllText(SysPath.Combine(_rootPath, "default.json"), """{ "Section": { "Key1": "Text1" } }""");
+        SysFile.WriteAllText(SysPath.Combine(_rootPath, "neutral.json"), """{ "Section": { "Key1": "Text1" } }""");
 
         using var fileProvider = new FileSystemTranslationFileProvider(
             Options.Create(new TranslatorOptions { RootPath = _rootPath, WatcherDebounceDelay = TimeSpan.FromMilliseconds(100) }),
@@ -68,13 +68,13 @@ public sealed class JsonTranslatorFileSystemWatcherIntegrationTests : IDisposabl
 
         sut.SetCulture("en-US"); // normalizes the starting culture
 
-        Assert.Equal("Text1", sut["Section_Key1"]); // first lookup — caches "default"
+        Assert.Equal("Text1", sut["Section_Key1"]); // first lookup — caches "neutral"
 
         var raised = false;
         sut.PropertyChanged += (_, args) => raised = raised || args.PropertyName == "Item[]";
 
         // act: a non-developer edits the file while the app is running.
-        SysFile.WriteAllText(SysPath.Combine(_rootPath, "default.json"), """{ "Section": { "Key1": "Text1 (edited)" } }""");
+        SysFile.WriteAllText(SysPath.Combine(_rootPath, "neutral.json"), """{ "Section": { "Key1": "Text1 (edited)" } }""");
 
         var delivered = WaitFor(() => sut["Section_Key1"] == "Text1 (edited)");
 
@@ -88,7 +88,7 @@ public sealed class JsonTranslatorFileSystemWatcherIntegrationTests : IDisposabl
         // arrange: #192 scenario 1 — a plain startup read, explicitly
         // without any hot-reload/edit involved, against a real provider
         // and real JsonTranslator reading a real file from disk.
-        SysFile.WriteAllText(SysPath.Combine(_rootPath, "default.json"), """{ "Section": { "Key1": "Text1" } }""");
+        SysFile.WriteAllText(SysPath.Combine(_rootPath, "neutral.json"), """{ "Section": { "Key1": "Text1" } }""");
 
         using var fileProvider = new FileSystemTranslationFileProvider(
             Options.Create(new TranslatorOptions { RootPath = _rootPath }),
@@ -109,7 +109,7 @@ public sealed class JsonTranslatorFileSystemWatcherIntegrationTests : IDisposabl
         // FileSystemWatcher (not the fake provider used by
         // JsonTranslatorHotReloadTests), an invalid on-disk edit must be
         // logged and ignored, with the previous state still served.
-        SysFile.WriteAllText(SysPath.Combine(_rootPath, "default.json"), """{ "Section": { "Key1": "Text1" } }""");
+        SysFile.WriteAllText(SysPath.Combine(_rootPath, "neutral.json"), """{ "Section": { "Key1": "Text1" } }""");
 
         using var fileProvider = new FileSystemTranslationFileProvider(
             Options.Create(new TranslatorOptions { RootPath = _rootPath, WatcherDebounceDelay = TimeSpan.FromMilliseconds(100) }),
@@ -121,13 +121,13 @@ public sealed class JsonTranslatorFileSystemWatcherIntegrationTests : IDisposabl
 
         sut.SetCulture("en-US");
 
-        Assert.Equal("Text1", sut["Section_Key1"]); // first lookup — caches "default"
+        Assert.Equal("Text1", sut["Section_Key1"]); // first lookup — caches "neutral"
 
         var raised = false;
         sut.PropertyChanged += (_, args) => raised = raised || args.PropertyName == "Item[]";
 
         // act: the on-disk edit corrupts the file (invalid JSON syntax).
-        SysFile.WriteAllText(SysPath.Combine(_rootPath, "default.json"), """{ "Key1": "Text1", }""");
+        SysFile.WriteAllText(SysPath.Combine(_rootPath, "neutral.json"), """{ "Key1": "Text1", }""");
 
         // Waits out a generous window to let a real, asynchronous reload
         // attempt (and its logging) actually happen.
@@ -137,7 +137,7 @@ public sealed class JsonTranslatorFileSystemWatcherIntegrationTests : IDisposabl
         // assert: no refresh signal fired for the bad edit itself, and the
         // failure was actually logged — not silently swallowed.
         Assert.False(raised);
-        logger.VerifyError(message => message.Contains("default", StringComparison.Ordinal));
+        logger.VerifyError(message => message.Contains("neutral", StringComparison.Ordinal));
 
         // Forces JsonTranslator to re-merge from its per-file cache (a
         // culture round-trip legitimately raises its own "Item[]" signal,
@@ -158,7 +158,7 @@ public sealed class JsonTranslatorFileSystemWatcherIntegrationTests : IDisposabl
         // level (one "Item[]" signal, final correct value), not just at
         // the provider's Changed-event count already covered by
         // FileSystemTranslationFileProviderTests.
-        SysFile.WriteAllText(SysPath.Combine(_rootPath, "default.json"), """{ "Section": { "Key1": "Text1" } }""");
+        SysFile.WriteAllText(SysPath.Combine(_rootPath, "neutral.json"), """{ "Section": { "Key1": "Text1" } }""");
 
         using var fileProvider = new FileSystemTranslationFileProvider(
             Options.Create(new TranslatorOptions { RootPath = _rootPath, WatcherDebounceDelay = TimeSpan.FromMilliseconds(400) }),
@@ -169,7 +169,7 @@ public sealed class JsonTranslatorFileSystemWatcherIntegrationTests : IDisposabl
 
         sut.SetCulture("en-US");
 
-        Assert.Equal("Text1", sut["Section_Key1"]); // first lookup — caches "default"
+        Assert.Equal("Text1", sut["Section_Key1"]); // first lookup — caches "neutral"
 
         var raisedCount = 0;
         sut.PropertyChanged += (_, args) => {
@@ -179,9 +179,9 @@ public sealed class JsonTranslatorFileSystemWatcherIntegrationTests : IDisposabl
         };
 
         // act: two rapid successive edits, well inside the debounce window.
-        SysFile.WriteAllText(SysPath.Combine(_rootPath, "default.json"), """{ "Section": { "Key1": "Text1 (edit 1)" } }""");
+        SysFile.WriteAllText(SysPath.Combine(_rootPath, "neutral.json"), """{ "Section": { "Key1": "Text1 (edit 1)" } }""");
         Thread.Sleep(50);
-        SysFile.WriteAllText(SysPath.Combine(_rootPath, "default.json"), """{ "Section": { "Key1": "Text1 (edit 2)" } }""");
+        SysFile.WriteAllText(SysPath.Combine(_rootPath, "neutral.json"), """{ "Section": { "Key1": "Text1 (edit 2)" } }""");
 
         var delivered = WaitFor(() => sut["Section_Key1"] == "Text1 (edit 2)");
 

@@ -24,8 +24,8 @@ public static class AccessTokenProviderExtensions {
         ///     Timeout for the HTTP request.
         /// </param>
         /// <returns>
-        ///     A usable token; the implementation decides whether it comes from a
-        ///     cache or a new request.
+        ///     A usable token; the implementation decides whether it comes from a cache
+        ///     or a new request.
         /// </returns>
         public AccessTokenResult GetToken(TRequest request, TimeSpan? timeout = null) {
             timeout ??= TimeSpan.FromSeconds(15);

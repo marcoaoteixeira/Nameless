@@ -24,21 +24,21 @@ public interface IAccessTokenProvider<in TRequest> where TRequest : notnull {
     ///     Cancellation token.
     /// </param>
     /// <returns>
-    ///     A usable token; the implementation decides whether it comes from a
-    ///     cache or a new request.
+    ///     A usable token; the implementation decides whether it comes from a cache
+    ///     or a new request.
     /// </returns>
     ValueTask<AccessToken> GetTokenAsync(TRequest request, CancellationToken cancellationToken);
 
     /// <summary>
-    ///     Discards the stored token for the request (e.g. after a 401 from
-    ///     the protected resource).
+    ///     Discards the stored token for the request (e.g. after a 401 from the
+    ///     protected resource).
     /// </summary>
     /// <param name="request">
     ///     Request whose token must be discarded.
     /// </param>
     /// <remarks>
-    ///     Does nothing by default, so stateless providers do not need to
-    ///     implement it.
+    ///     Does nothing by default, so stateless providers do not need to implement
+    ///     it.
     /// </remarks>
     void Invalidate(TRequest request) { }
 }

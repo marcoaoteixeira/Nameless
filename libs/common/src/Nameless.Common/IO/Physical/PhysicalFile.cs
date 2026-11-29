@@ -62,4 +62,15 @@ public class PhysicalFile : IFile {
         
         return new PhysicalFile(file, _manager);
     }
+
+    /// <inheritdoc />
+    public IFile Move(string destinationRelativePath, bool overwrite) {
+        var move = _manager.GetFile(
+            destinationRelativePath
+        );
+
+        SysFile.Move(Path, move.Path, overwrite);
+
+        return move;
+    }
 }

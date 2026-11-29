@@ -1,9 +1,9 @@
-﻿using System.Diagnostics.CodeAnalysis;
-using System.IO;
-using System.Text.Json;
-using Microsoft.Extensions.Logging;
+﻿using Microsoft.Extensions.Logging;
 using Nameless.Application;
 using Nameless.IO;
+using System.Diagnostics.CodeAnalysis;
+using System.IO;
+using System.Text.Json;
 
 namespace Nameless.Windows.AppConfiguration;
 
@@ -12,9 +12,11 @@ namespace Nameless.Windows.AppConfiguration;
 /// </summary>
 public class AppConfigurationManager : IAppConfigurationManager {
     private const string APP_CONFIGURATION_FILE = "app.config";
+    private const string APP_CONFIGURATION_FILE_TEMP = $"{APP_CONFIGURATION_FILE}.tmp";
 
     private readonly IApplicationContext _applicationContext;
     private readonly ILogger<AppConfigurationManager> _logger;
+
     private Dictionary<string, JsonElement>? _appConfiguration;
 
     private Dictionary<string, JsonElement> AppConfiguration => _appConfiguration ??= GetAppConfiguration();
@@ -46,7 +48,7 @@ public class AppConfigurationManager : IAppConfigurationManager {
 
             return output is not null;
         }
-        catch (Exception ex) { CommonLog.Error(_logger, ex.Message, ex, tag: GetType().Tag); }
+        catch (Exception ex) { Log.UnableDeserializeProperty(_logger, name, ex); }
 
         return false;
     }
@@ -58,8 +60,6 @@ public class AppConfigurationManager : IAppConfigurationManager {
 
     /// <inheritdoc />
     public Task SaveChangesAsync(CancellationToken cancellationToken) {
-        var file = _applicationContext.FileManager.GetFile(APP_CONFIGURATION_FILE);
-
         // Write-then-rename: a concurrent reader (e.g. a freshly relaunched
         // process racing the old process's shutdown-time save) must never
         // observe a truncated/partial app.config. The temp file lives next
@@ -67,7 +67,7 @@ public class AppConfigurationManager : IAppConfigurationManager {
         // same volume, not a copy. A single fixed name (rather than a
         // per-call guid) means at most one orphan can ever exist: the next
         // save's FileMode.Create overwrites it.
-        var tempFile = _applicationContext.FileManager.GetFile($"{APP_CONFIGURATION_FILE}.tmp");
+        var temp = _applicationContext.FileManager.GetFile(APP_CONFIGURATION_FILE_TEMP);
         var tempCreated = false;
 
         try {
@@ -75,7 +75,7 @@ public class AppConfigurationManager : IAppConfigurationManager {
 
             var json = JsonSerializer.SerializeToUtf8Bytes(AppConfiguration);
 
-            using (var stream = tempFile.Open(FileMode.Create, FileAccess.Write, FileShare.None)) {
+            using (var stream = temp.Open(FileMode.Create, FileAccess.Write, FileShare.None)) {
                 tempCreated = true;
 
                 stream.Write(json);
@@ -83,21 +83,11 @@ public class AppConfigurationManager : IAppConfigurationManager {
 
             cancellationToken.ThrowIfCancellationRequested();
 
-            SysFile.Move(tempFile.Path, file.Path, overwrite: true);
+            temp.Move(APP_CONFIGURATION_FILE, overwrite: true);
         }
-        catch (Exception ex) {
-            CommonLog.Error(_logger, ex.Message, ex, tag: GetType().Tag);
-
-            // Only delete the temp file if this call actually created/opened
-            // it. With a fixed name, a failure to open it (e.g. another
-            // writer already holds it with FileShare.None) must not delete
-            // that other writer's in-flight temp file.
-            if (tempCreated && tempFile.Exists) {
-                try { tempFile.Delete(); }
-                catch (IOException) { /* best effort cleanup */ }
-                catch (UnauthorizedAccessException) { /* best effort cleanup */ }
-            }
-        }
+        catch (OperationCanceledException) { Log.OperationCanceled(_logger); }
+        catch (Exception ex) { Log.SaveAppConfigurationFailure(_logger, ex); }
+        finally { DeleteTemporaryFile(temp, tempCreated); }
 
         return Task.CompletedTask;
     }
@@ -115,8 +105,20 @@ public class AppConfigurationManager : IAppConfigurationManager {
         using var stream = file.Open();
 
         try { return JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(stream) ?? []; }
-        catch (Exception ex) { CommonLog.Error(_logger, ex.Message, ex, tag: GetType().Tag); }
+        catch (Exception ex) { Log.AppConfigurationJsonDeserializationFailure(_logger, ex); }
 
         return [];
+    }
+
+    // Only delete the temp file if this call actually created/opened it.
+    // With a fixed name, a failure to open it (e.g. another writer already
+    // holds it with FileShare.None) must not delete that other writer's
+    // in-flight temp file.
+    private static void DeleteTemporaryFile(IFile temp, bool tempCreated) {
+        if (!tempCreated || !temp.Exists) { return; }
+
+        try { temp.Delete(); }
+        catch (IOException) { /* best effort cleanup */ }
+        catch (UnauthorizedAccessException) { /* best effort cleanup */ }
     }
 }
