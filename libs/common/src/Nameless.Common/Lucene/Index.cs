@@ -5,6 +5,7 @@ using Lucene.Net.Search;
 using Lucene.Net.Store;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Nameless.Contracts;
 using Nameless.IO;
 using Nameless.Lucene.Collections;
 using Nameless.Lucene.Empty;
@@ -32,8 +33,8 @@ public class Index : IIndex {
     /// <inheritdoc />
     public string Name { get; }
 
-    private FSDirectory FSDirectory => _fsDirectory?.Value ??
-                                       throw new InvalidOperationException($"{nameof(FSDirectory)} not available.");
+    private FSDirectory FsDirectory => _fsDirectory?.Value ??
+                                       throw new InvalidOperationException($"{nameof(FsDirectory)} not available.");
 
     private IndexWriterConfig IndexWriterConfig => _indexWriterConfig?.Value ??
                                                    throw new InvalidOperationException($"{nameof(IndexWriterConfig)} not available.");
@@ -41,6 +42,10 @@ public class Index : IIndex {
     /// <summary>
     ///     Initializes a new instance of <see cref="Index"/>.
     /// </summary>
+    /// <param name="name">
+    ///     The name of the index. If not provided, will use a default name.
+    ///     Default name is <see cref="LuceneDefaults.IndexName"/>.
+    /// </param>
     /// <param name="analyzer">
     ///     The index analyzer.
     /// </param>
@@ -53,26 +58,16 @@ public class Index : IIndex {
     /// <param name="logger">
     ///     The logger.
     /// </param>
-    /// <param name="name">
-    ///     The name of the index. If not provided, will use a default name.
-    ///     Default name is <see cref="LuceneDefaults.IndexName"/>.
-    /// </param>
-    public Index(
-        Analyzer analyzer,
-        IFileManager fileManager,
-        string name,
-        IOptions<LuceneOptions> options,
-        ILogger<Index> logger
-    ) {
-        _analyzer = analyzer;
-        _fileManager = fileManager;
-        _options = options;
-        _logger = logger;
+    public Index(string name, Analyzer analyzer, IFileManager fileManager, IOptions<LuceneOptions> options, ILogger<Index> logger) {
+        _analyzer = Throws.When.Null(analyzer);
+        _fileManager = Throws.When.Null(fileManager);
+        _options = Throws.When.Null(options);
+        _logger = Throws.When.Null(logger);
 
         _indexWriterConfig = new Lazy<IndexWriterConfig>(CreateIndexWriterConfig);
-        _fsDirectory = new Lazy<FSDirectory>(CreateFSDirectory);
+        _fsDirectory = new Lazy<FSDirectory>(CreateFsDirectory);
 
-        Name = name;
+        Name = Throws.When.Null(name);
     }
 
     /// <inheritdoc />
@@ -87,7 +82,7 @@ public class Index : IIndex {
         catch (Exception ex) {
             if (ex is OutOfMemoryException) { DestroyIndexWriter(); }
 
-            CommonLog.Error(_logger, ex.Message, ex, tag: $"{GetType().Tag}::{Name}");
+            Log.InsertDocumentsFailure(_logger, indexName: Name, ex);
 
             return Error.Failure(ex.Message, ex: ex);
         }
@@ -105,7 +100,7 @@ public class Index : IIndex {
         catch (Exception ex) {
             if (ex is OutOfMemoryException) { DestroyIndexWriter(); }
 
-            CommonLog.Error(_logger, ex.Message, ex, tag: $"{GetType().Tag}::{Name}");
+            Log.DeleteDocumentsFailure(_logger, indexName: Name, ex);
 
             return Error.Failure(ex.Message, ex: ex);
         }
@@ -123,7 +118,7 @@ public class Index : IIndex {
         catch (Exception ex) {
             if (ex is OutOfMemoryException) { DestroyIndexWriter(); }
 
-            CommonLog.Error(_logger, ex.Message, ex, tag: $"{GetType().Tag}::{Name}");
+            Log.UpdateDocumentFailure(_logger, indexName: Name, ex);
 
             return Error.Failure(ex.Message, ex: ex);
         }
@@ -144,7 +139,7 @@ public class Index : IIndex {
             );
         }
         catch (Exception ex) {
-            CommonLog.Error(_logger, ex.Message, ex, tag: $"{GetType().Tag}::{Name}");
+            Log.SearchDocumentsFailure(_logger, indexName: Name, ex);
 
             throw;
         }
@@ -163,7 +158,7 @@ public class Index : IIndex {
             return collector.TotalHits;
         }
         catch (Exception ex) {
-            CommonLog.Error(_logger, ex.Message, ex, tag: $"{GetType().Tag}::{Name}");
+            Log.CountDocumentsFailure(_logger, indexName: Name, ex);
 
             return Error.Failure(ex.Message, ex: ex);
         }
@@ -179,7 +174,7 @@ public class Index : IIndex {
             return true;
         }
         catch (Exception ex) {
-            CommonLog.Error(_logger, ex.Message, ex, tag: $"{GetType().Tag}::{Name}");
+            Log.RollbackFailure(_logger, indexName: Name, ex);
 
             return Error.Failure(ex.Message, ex: ex);
         }
@@ -195,7 +190,7 @@ public class Index : IIndex {
             return true;
         }
         catch (Exception ex) {
-            CommonLog.Error(_logger, ex.Message, ex, tag: $"{GetType().Tag}::{Name}");
+            Log.SaveChangesFailure(_logger, indexName: Name, ex);
 
             return Error.Failure(ex.Message, ex: ex);
         }
@@ -269,7 +264,7 @@ public class Index : IIndex {
         return new IndexWriterConfig(LuceneDefaults.Version, _analyzer);
     }
 
-    private FSDirectory CreateFSDirectory() {
+    private FSDirectory CreateFsDirectory() {
         try {
             var relativeDirectoryPath = SysPath.Combine(_options.Value.DirectoryRelativePath, Name);
             var directory = _fileManager.GetDirectory(relativeDirectoryPath);
@@ -280,14 +275,14 @@ public class Index : IIndex {
             return FSDirectory.Open(directory.Path);
         }
         catch (Exception ex) {
-            CommonLog.Error(_logger, ex.Message, ex, tag: $"{GetType().Tag}::{Name}");
+            Log.CreateFsDirectoryFailure(_logger, indexName: Name, ex);
 
             throw;
         }
     }
 
     private IndexWriter GetIndexWriter() {
-        return _indexWriter ??= new IndexWriter(FSDirectory, IndexWriterConfig);
+        return _indexWriter ??= new IndexWriter(FsDirectory, IndexWriterConfig);
     }
 
     private IndexReader GetIndexReader() {
@@ -297,19 +292,18 @@ public class Index : IIndex {
                 // This is necessary to refresh the index reader
                 _indexReader.Dispose();
                 _indexReader = null;
-
                 _indexReader = newIndexReader;
             }
         }
 
-        try { return _indexReader ??= DirectoryReader.Open(FSDirectory); }
+        try { return _indexReader ??= DirectoryReader.Open(FsDirectory); }
         catch (IndexNotFoundException) {
             // Most cases where this exception is thrown, are
             // those where the index was not yet written, it is "empty".
             return EmptyIndexReader.Instance;
         }
         catch (Exception ex) {
-            CommonLog.Error(_logger, ex.Message, ex, tag: $"{GetType().Tag}::{Name}");
+            Log.RetrieveIndexReaderFailure(_logger, indexName: Name, ex);
 
             throw;
         }

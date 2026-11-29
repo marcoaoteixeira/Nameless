@@ -18,7 +18,7 @@ public class JsonTranslatorTests {
     /// <summary>
     ///     In-memory stand-in for a real (future, hot-reload capable)
     ///     file provider. Keyed exactly like the production seam will be:
-    ///     by culture name, or the literal "default".
+    ///     by culture name, or the literal "neutral".
     /// </summary>
     private sealed class FakeTranslationFileProvider : ITranslationFileProvider {
         private readonly Dictionary<string, string> _files = new(StringComparer.OrdinalIgnoreCase);
@@ -52,7 +52,7 @@ public class JsonTranslatorTests {
     public void Indexer_WhenKeyExistsInDefaultFile_ReturnsItsValue() {
         // arrange
         var fileProvider = new FakeTranslationFileProvider()
-            .With("default", """{ "Section": { "Key1": "Text1" } }""");
+            .With("neutral", """{ "Section": { "Key1": "Text1" } }""");
 
         var sut = CreateSut(fileProvider);
 
@@ -70,7 +70,7 @@ public class JsonTranslatorTests {
         var fileProvider = new FakeTranslationFileProvider()
             .With("pt-BR", """{ "Section": { "Key1": "TextoPT-BR" } }""")
             .With("pt", """{ "Section": { "Key1": "TextoPT" } }""")
-            .With("default", """{ "Section": { "Key1": "Text1" } }""");
+            .With("neutral", """{ "Section": { "Key1": "Text1" } }""");
 
         var sut = CreateSut(fileProvider);
         sut.SetCulture("pt-BR");
@@ -85,12 +85,12 @@ public class JsonTranslatorTests {
     [Fact]
     public void Indexer_WhenKeyMissingFromSpecificCultureFile_FallsBackPerKeyToNeutralOrDefaultFile() {
         // arrange: pt-BR exists but only defines "Key1" — "Key2" must
-        // still resolve from "pt", and "Key3" from "default", instead of
+        // still resolve from "pt", and "Key3" from "neutral", instead of
         // the whole pt-BR file blocking fallback for keys it lacks.
         var fileProvider = new FakeTranslationFileProvider()
             .With("pt-BR", """{ "Section": { "Key1": "TextoPT-BR" } }""")
             .With("pt", """{ "Section": { "Key1": "TextoPT", "Key2": "TextoPT2" } }""")
-            .With("default", """{ "Section": { "Key1": "Text1", "Key2": "Text2", "Key3": "Text3" } }""");
+            .With("neutral", """{ "Section": { "Key1": "Text1", "Key2": "Text2", "Key3": "Text3" } }""");
 
         var sut = CreateSut(fileProvider);
         sut.SetCulture("pt-BR");
@@ -109,7 +109,7 @@ public class JsonTranslatorTests {
         // never collides — unlike the pre-#199 shape, where the flat key
         // was the section-relative key alone.
         var fileProvider = new FakeTranslationFileProvider()
-            .With("default", """
+            .With("neutral", """
                 {
                     "SectionA": { "Key": "FromSectionA" },
                     "SectionB": { "Key": "FromSectionB" }
@@ -133,7 +133,7 @@ public class JsonTranslatorTests {
         var fileProvider = new FakeTranslationFileProvider()
             .With("pt-BR", """{ "SectionA": { "Key1": "First", "Key1": "Second" } }""")
             .With("pt", """{ "Section": { "Key1": "TextoPT" } }""")
-            .With("default", """{ "Section": { "Key1": "Text1" } }""");
+            .With("neutral", """{ "Section": { "Key1": "Text1" } }""");
 
         var logger = new InMemoryLogger<JsonTranslator>();
         var sut = CreateSut(fileProvider, logger);
@@ -166,7 +166,7 @@ public class JsonTranslatorTests {
                 }
                 """)
             .With("pt", """{ "Section": { "Key1": "TextoPT" } }""")
-            .With("default", """{ "Section": { "Key1": "Text1" } }""");
+            .With("neutral", """{ "Section": { "Key1": "Text1" } }""");
 
         var logger = new InMemoryLogger<JsonTranslator>();
         var sut = CreateSut(fileProvider, logger);
@@ -192,7 +192,7 @@ public class JsonTranslatorTests {
         var fileProvider = new FakeTranslationFileProvider()
             .With("pt-BR", malformedJson)
             .With("pt", """{ "Section": { "Key1": "TextoPT" } }""")
-            .With("default", """{ "Section": { "Key1": "Text1" } }""");
+            .With("neutral", """{ "Section": { "Key1": "Text1" } }""");
 
         var logger = new InMemoryLogger<JsonTranslator>();
         var sut = CreateSut(fileProvider, logger);
@@ -215,7 +215,7 @@ public class JsonTranslatorTests {
         var fileProvider = new FakeTranslationFileProvider()
             .With("pt-BR", malformedJson)
             .With("pt", """{ "Section": { "Key1": "TextoPT" } }""")
-            .With("default", """{ "Section": { "Key1": "Text1" } }""");
+            .With("neutral", """{ "Section": { "Key1": "Text1" } }""");
 
         var logger = new InMemoryLogger<JsonTranslator>();
         var sut = CreateSut(fileProvider, logger);
@@ -243,7 +243,7 @@ public class JsonTranslatorTests {
                 }
                 """)
             .With("pt", """{ "Section": { "Key1": "TextoPT" } }""")
-            .With("default", """{ "Section": { "Key1": "Text1" } }""");
+            .With("neutral", """{ "Section": { "Key1": "Text1" } }""");
 
         var logger = new InMemoryLogger<JsonTranslator>();
         var sut = CreateSut(fileProvider, logger);
@@ -270,7 +270,7 @@ public class JsonTranslatorTests {
         var fileProvider = new FakeTranslationFileProvider()
             .With("pt-BR", malformedJson)
             .With("pt", """{ "Section": { "Key1": "TextoPT" } }""")
-            .With("default", """{ "Section": { "Key1": "Text1" } }""");
+            .With("neutral", """{ "Section": { "Key1": "Text1" } }""");
 
         var logger = new InMemoryLogger<JsonTranslator>();
         var sut = CreateSut(fileProvider, logger);
@@ -292,7 +292,7 @@ public class JsonTranslatorTests {
         var fileProvider = new FakeTranslationFileProvider()
             .With("pt-BR", """{ "Section": { "Key1": null } }""")
             .With("pt", """{ "Section": { "Key1": "" } }""")
-            .With("default", """{ "Section": { "Key1": "   " } }""");
+            .With("neutral", """{ "Section": { "Key1": "   " } }""");
 
         var sut = CreateSut(fileProvider);
         sut.SetCulture("pt-BR");
@@ -313,7 +313,7 @@ public class JsonTranslatorTests {
         var fileProvider = new FakeTranslationFileProvider()
             .With("pt-BR", """{ "SectionA": null }""")
             .With("pt", """{ "Section": { "Key1": "TextoPT" } }""")
-            .With("default", """{ "Section": { "Key1": "Text1" } }""");
+            .With("neutral", """{ "Section": { "Key1": "Text1" } }""");
 
         var logger = new InMemoryLogger<JsonTranslator>();
         var sut = CreateSut(fileProvider, logger);
@@ -335,7 +335,7 @@ public class JsonTranslatorTests {
         var fileProvider = new FakeTranslationFileProvider()
             .With("pt-BR", """[ "not", "an", "object" ]""")
             .With("pt", """{ "Section": { "Key1": "TextoPT" } }""")
-            .With("default", """{ "Section": { "Key1": "Text1" } }""");
+            .With("neutral", """{ "Section": { "Key1": "Text1" } }""");
 
         var sut = CreateSut(fileProvider);
         sut.SetCulture("pt-BR");
@@ -349,10 +349,10 @@ public class JsonTranslatorTests {
 
     [Fact]
     public void Indexer_WhenSpecificCultureFileMissing_FallsBackToNeutralCultureFile() {
-        // arrange: no "pt-BR" file, but "pt" and "default" exist.
+        // arrange: no "pt-BR" file, but "pt" and "neutral" exist.
         var fileProvider = new FakeTranslationFileProvider()
             .With("pt", """{ "Section": { "Key1": "TextoPT" } }""")
-            .With("default", """{ "Section": { "Key1": "Text1" } }""");
+            .With("neutral", """{ "Section": { "Key1": "Text1" } }""");
 
         var sut = CreateSut(fileProvider);
         sut.SetCulture("pt-BR");
@@ -360,7 +360,7 @@ public class JsonTranslatorTests {
         // act
         var result = sut["Section_Key1"];
 
-        // assert: value came from "pt", not "default".
+        // assert: value came from "pt", not "neutral".
         Assert.Equal("TextoPT", result);
     }
 
@@ -368,7 +368,7 @@ public class JsonTranslatorTests {
     public void Indexer_WhenNoCultureFilesExist_FallsBackToDefaultFile() {
         // arrange: neither "pt-BR" nor "pt" exist.
         var fileProvider = new FakeTranslationFileProvider()
-            .With("default", """{ "Section": { "Key1": "Text1" } }""");
+            .With("neutral", """{ "Section": { "Key1": "Text1" } }""");
 
         var sut = CreateSut(fileProvider);
         sut.SetCulture("pt-BR");
@@ -384,7 +384,7 @@ public class JsonTranslatorTests {
     public void Indexer_WhenKeyAbsentFromResolvedFile_ReturnsBracketedKey() {
         // arrange
         var fileProvider = new FakeTranslationFileProvider()
-            .With("default", """{ "Section": { "Key1": "Text1" } }""");
+            .With("neutral", """{ "Section": { "Key1": "Text1" } }""");
 
         var sut = CreateSut(fileProvider);
 
@@ -399,7 +399,7 @@ public class JsonTranslatorTests {
     public void Indexer_WithParameters_AppliesStringFormatSubstitution() {
         // arrange
         var fileProvider = new FakeTranslationFileProvider()
-            .With("default", """{ "Section": { "Greeting": "Hello, {0}" } }""");
+            .With("neutral", """{ "Section": { "Greeting": "Hello, {0}" } }""");
 
         var sut = CreateSut(fileProvider);
 
@@ -414,7 +414,7 @@ public class JsonTranslatorTests {
     public void Indexer_WithParameters_WhenPlaceholderUnsatisfied_ThrowsFormatException() {
         // arrange
         var fileProvider = new FakeTranslationFileProvider()
-            .With("default", """{ "Section": { "Greeting": "Hello, {0}" } }""");
+            .With("neutral", """{ "Section": { "Greeting": "Hello, {0}" } }""");
 
         var sut = CreateSut(fileProvider);
 
@@ -427,12 +427,12 @@ public class JsonTranslatorTests {
         // arrange
         var fileProvider = new FakeTranslationFileProvider()
             .With("pt", """{ "Section": { "Key1": "TextoPT" } }""")
-            .With("default", """{ "Section": { "Key1": "Text1" } }""");
+            .With("neutral", """{ "Section": { "Key1": "Text1" } }""");
 
         var sut = CreateSut(fileProvider);
 
         // act: normalize to a culture with no matching file (falls back
-        // to "default"), resolving + caching against it first — ensures
+        // to "neutral"), resolving + caching against it first — ensures
         // the environment's own current UI culture cannot make this a
         // no-op.
         sut.SetCulture("en-US");
@@ -449,7 +449,7 @@ public class JsonTranslatorTests {
     public void SetCulture_RaisesIndexerPropertyChanged_SoBoundControlsRefresh() {
         // arrange
         var fileProvider = new FakeTranslationFileProvider()
-            .With("default", """{ "Section": { "Key1": "Text1" } }""");
+            .With("neutral", """{ "Section": { "Key1": "Text1" } }""");
 
         var sut = CreateSut(fileProvider);
 

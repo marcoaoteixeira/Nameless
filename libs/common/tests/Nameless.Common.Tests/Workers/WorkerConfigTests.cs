@@ -58,7 +58,7 @@ public class WorkerConfigTests {
     // ─── Missing configuration entry ─────────────────────────────────────────
 
     [Fact]
-    public async Task StartAsync_WithMissingConfigEntry_BackgroundTaskFaultsWithInvalidOperationException() {
+    public async Task StartAsync_WithMissingConfigEntry_BackgroundTaskFaultsWithMissingConfigurationException() {
         // arrange
         var ct = TestContext.Current.CancellationToken;
         var configuration = new ConfigurationBuilder()
@@ -76,10 +76,10 @@ public class WorkerConfigTests {
         // give background task time to fault
         await Task.Delay(200, ct);
 
-        // assert: the background ExecuteTask is faulted with InvalidOperationException
+        // assert: the background ExecuteTask is faulted with MissingConfigurationException
         Assert.NotNull(worker.ExecuteTask);
         Assert.True(worker.ExecuteTask.IsFaulted);
-        Assert.IsType<ConfigurationBindingException>(
+        Assert.IsType<MissingConfigurationException>(
             worker.ExecuteTask.Exception!.InnerExceptions[0]
         );
 

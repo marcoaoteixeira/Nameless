@@ -16,7 +16,8 @@ public class DataProtectionWebHostFeature : HostFeature {
     public override void Register(IHostApplicationBuilder builder, HostFeatureContext context) {
         var options = builder.Configuration
                              .GetSectionFor<AppDataProtectionOptions>()
-                             .GetOrCreate<AppDataProtectionOptions>();
+                             .GetOrThrow<AppDataProtectionOptions>()
+                             .Validate();
 
         var applicationName = builder.Environment.ApplicationName;
         var dataProtection = builder.Services.AddDataProtection(

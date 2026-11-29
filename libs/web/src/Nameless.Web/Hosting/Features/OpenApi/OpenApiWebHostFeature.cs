@@ -4,13 +4,14 @@ using Microsoft.Extensions.Hosting;
 using Nameless.Helpers;
 using Nameless.Hosting;
 using Nameless.Web.OpenApi;
+using Nameless.Web.Scalar.HttpSecurity.OAuth;
 
 namespace Nameless.Web.Hosting.Features.OpenApi;
 
 /// <summary>
 ///     Registers OpenAPI and maps its endpoint.
 /// </summary>
-public class OpenApiWebHostFeature : HostFeature<OpenApiFeatureOptions>, IWebHostFeature {
+public class OpenApiWebHostFeature : HostFeature<OpenApiWebHostFeatureOptions>, IWebHostFeature {
     /// <inheritdoc />
     public override void Register(IHostApplicationBuilder builder, HostFeatureContext context) {
         var options = ActionHelper.FromDelegate(ConfigureFeature);
@@ -18,7 +19,7 @@ public class OpenApiWebHostFeature : HostFeature<OpenApiFeatureOptions>, IWebHos
         if (options.DocumentOptions.Count == 0) {
             options.WithOpenApiDocument(
                 document: "v1",
-                options: opts => opts.AddDocumentTransformer<BearerSecuritySchemeDocumentTransformer>()
+                options: opts => opts.AddDocumentTransformer<ScalarHttpSecurityOAuthDocumentTransformer>()
                                      .AddDocumentTransformer<HttpQueryOperationDocumentTransformer>()
             );
         }

@@ -3,7 +3,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Hosting;
-using Nameless.Configuration;
 using Nameless.Helpers;
 using Nameless.Hosting;
 using Nameless.Web.HealthCheck;
@@ -14,10 +13,15 @@ namespace Nameless.Web.Hosting.Features.HealthCheck;
 /// <summary>
 ///     Registers the health checks and maps the liveness and readiness endpoints.
 /// </summary>
-public class HealthCheckWebHostFeature : HostFeature<HealthCheckFeatureOptions>, IWebHostFeature {
+public class HealthCheckWebHostFeature : HostFeature<HealthCheckWebHostFeatureOptions>, IWebHostFeature {
     /// <inheritdoc />
     public override void Register(IHostApplicationBuilder builder, HostFeatureContext context) {
         var options = ActionHelper.FromDelegate(ConfigureFeature);
+
+        builder.Services.RegisterOptionsWithValidation<
+            HealthCheckOptions,
+            HealthCheckOptionsValidator
+        >(builder.Configuration);
 
         var healthCheckBuilder = builder.Services.AddHealthChecks();
 
@@ -52,9 +56,7 @@ public class HealthCheckWebHostFeature : HostFeature<HealthCheckFeatureOptions>,
             .DisableRateLimiting()
             .AllowAnonymous();
 
-        var config = app.Configuration
-                        .GetSectionFor<HealthCheckOptions>()
-                        .GetOrThrow<HealthCheckOptions>();
+        var config = app.Services.GetOptions<HealthCheckOptions>().Value;
 
         // Liveness: no checks at all, just "process is alive" (cheap, safe)
         healthChecks.MapHealthChecks(

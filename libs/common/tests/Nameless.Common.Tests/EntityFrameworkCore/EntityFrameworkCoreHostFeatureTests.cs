@@ -26,7 +26,7 @@ public class EntityFrameworkCoreHostFeatureTests {
         public void Execute(DbContext dbContext, bool storeManagementOperation) { }
     }
     
-    private static IServiceCollection CreateEntityFrameworkCoreHostFeature(Action<EntityFrameworkCoreFeatureOptions>? configure = null) {
+    private static IServiceCollection CreateEntityFrameworkCoreHostFeature(Action<EntityFrameworkCoreHostFeatureOptions>? configure = null) {
         var hostApplicationBuilder = new HostApplicationBuilderMocker().WithServices(services =>
             services.AddLogging()
                     .AddSingleton<IConfiguration>(new ConfigurationBuilder().Build())

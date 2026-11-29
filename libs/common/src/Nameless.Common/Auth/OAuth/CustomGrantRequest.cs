@@ -29,9 +29,8 @@ public sealed record CustomGrantRequest : OAuthTokenRequest {
     public CustomGrantRequest(string grantType, IReadOnlyDictionary<string, string>? parameters = null) {
         GrantType = Throws.When.NullOrWhiteSpace(grantType);
 
-        // Defensive copy: this object is a cache key, and changing the
-        // original dictionary after insertion would change the hash and
-        // lose the entry.
+        // Defensive copy: this object is a cache key, and changing the original
+        // dictionary after insertion would change the hash and lose the entry.
         Parameters = parameters is null
             ? new Dictionary<string, string>(StringComparer.Ordinal)
             : new Dictionary<string, string>(parameters, StringComparer.Ordinal);
@@ -45,21 +44,21 @@ public sealed record CustomGrantRequest : OAuthTokenRequest {
     }
 
     /// <summary>
-    ///     Compares the grant and the parameters, ignoring the order of
-    ///     the latter.
+    ///     Compares the grant and the parameters, ignoring the order of the latter.
     /// </summary>
     /// <param name="other">
     ///     Request to compare with.
     /// </param>
     /// <returns>
-    ///     <see langword="true"/> if they are equivalent.</returns>
+    ///     <see langword="true"/> if they are equivalent.
+    /// </returns>
     public bool Equals(CustomGrantRequest? other) {
         if (other is null) {
             return false;
         }
 
-        // Dictionaries do not have value equality, so the record-generated
-        // Equals would not work.
+        // Dictionaries do not have value equality, so the record-generated Equals would
+        // not work.
         return GrantType == other.GrantType &&
                Parameters.Count == other.Parameters.Count &&
                Parameters.All(param => other.Parameters.TryGetValue(param.Key, out var value) &&
@@ -73,8 +72,8 @@ public sealed record CustomGrantRequest : OAuthTokenRequest {
     ///     A hash that does not depend on the order of the parameters.
     /// </returns>
     public override int GetHashCode() {
-        // A sum instead of a chained combination, so the parameter order does
-        // not affect the hash.
+        // A sum instead of a chained combination, so the parameter order does not
+        // affect the hash.
         var parametersHash = 0;
 
         foreach (var (name, value) in Parameters) {

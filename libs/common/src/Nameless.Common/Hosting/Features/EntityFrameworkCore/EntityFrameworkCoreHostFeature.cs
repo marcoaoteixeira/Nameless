@@ -12,7 +12,7 @@ namespace Nameless.Hosting.Features.EntityFrameworkCore;
 /// <summary>
 ///     Entity Framework Core Host Feature
 /// </summary>
-public class EntityFrameworkCoreHostFeature<TDbContext> : HostFeature<EntityFrameworkCoreFeatureOptions> where TDbContext : DbContext {
+public class EntityFrameworkCoreHostFeature<TDbContext> : HostFeature<EntityFrameworkCoreHostFeatureOptions> where TDbContext : DbContext {
     /// <inheritdoc/>
     public override void Register(IHostApplicationBuilder builder, HostFeatureContext context) {
         var options = ActionHelper.FromDelegate(ConfigureFeature)
@@ -20,7 +20,10 @@ public class EntityFrameworkCoreHostFeature<TDbContext> : HostFeature<EntityFram
 
         var services = builder.Services;
 
-        services.ConfigureOptions<EntityFrameworkCoreOptions>(builder.Configuration);
+        services.RegisterOptionsWithValidation<
+            EntityFrameworkCoreOptions,
+            EntityFrameworkCoreOptionsValidator
+        >(builder.Configuration);
 
         RegisterInterceptors(services, options);
         RegisterDataSeeders(services, options);
@@ -36,13 +39,13 @@ public class EntityFrameworkCoreHostFeature<TDbContext> : HostFeature<EntityFram
             : services.AddDbContext<TDbContext>(configureDbContext);
     }
     
-    private static void RegisterInterceptors(IServiceCollection self, EntityFrameworkCoreFeatureOptions options) {
+    private static void RegisterInterceptors(IServiceCollection self, EntityFrameworkCoreHostFeatureOptions options) {
         self.TryAddEnumerable(options.Interceptors.Select(
             implementation => ServiceDescriptor.Transient(typeof(IInterceptor), implementation)
         ));
     }
 
-    private static void RegisterDataSeeders(IServiceCollection self, EntityFrameworkCoreFeatureOptions options) {
+    private static void RegisterDataSeeders(IServiceCollection self, EntityFrameworkCoreHostFeatureOptions options) {
         const string Key = "::database:seeder::dd499dc3-f896-4030-ba59-00f8bb2647e9";
 
         self.TryAddTransient<DatabaseSeederAggregator>(provider => new DatabaseSeederAggregator(
@@ -59,7 +62,7 @@ public class EntityFrameworkCoreHostFeature<TDbContext> : HostFeature<EntityFram
         );
     }
 
-    private static void RegisterEntityTypeConfigurations(IServiceCollection self, EntityFrameworkCoreFeatureOptions options) {
+    private static void RegisterEntityTypeConfigurations(IServiceCollection self, EntityFrameworkCoreHostFeatureOptions options) {
         options.EntityTypeConfigurationCallback?.Invoke(self);
     }
 

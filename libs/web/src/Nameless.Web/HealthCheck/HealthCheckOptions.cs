@@ -5,8 +5,8 @@ namespace Nameless.Web.HealthCheck;
 /// <summary>
 ///     Health check configuration options.
 /// </summary>
-[ConfigurationSectionName("HealthCheck")]
-public class HealthCheckOptions {
+[ConfigurationSectionKey("HealthCheck")]
+public record HealthCheckOptions {
     /// <summary>
     ///     Gets or sets the liveness route path. Default is <c>health</c>.
     /// </summary>
@@ -20,5 +20,5 @@ public class HealthCheckOptions {
     /// <summary>
     ///     Gets or sets the readiness tags.
     /// </summary>
-    public string[] ReadinessTags { get; set; } = [];
+    public string[] ReadinessTags { get; init; } = [];
 }

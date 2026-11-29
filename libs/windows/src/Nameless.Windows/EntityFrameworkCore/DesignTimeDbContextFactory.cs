@@ -92,11 +92,10 @@ public abstract class DesignTimeDbContextFactory<TDbContext> : IDesignTimeDbCont
     }
 
     private static IConfiguration CreateConfiguration() {
-        return new ConfigurationBuilder()
-               .SetBasePath(AppDomain.CurrentDomain.BaseDirectory)
-               .AddJsonFile("AppSettings.json", optional: true)
-               .AddJsonFile($"AppSettings.{EnvironmentName}.json", optional: true)
-               .AddEnvironmentVariables()
-               .Build();
+        return new ConfigurationBuilder().SetBasePath(AppDomain.CurrentDomain.BaseDirectory)
+                                         .AddJsonFile("appsettings.json", optional: true)
+                                         .AddJsonFile($"appsettings.{EnvironmentName}.json", optional: true)
+                                         .AddEnvironmentVariables()
+                                         .Build();
     }
 }

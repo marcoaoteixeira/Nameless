@@ -56,7 +56,7 @@ public class XpsDocumentConverter : IDocumentConverter {
 
         var relativeFilePath = SysPath.Combine(
             SysPath.GetRelativePath(_fileManager.Root, tempDir.Path),
-            string.Concat(tempFileName, ".xps")
+            string.Concat(tempFileName, WellKnownDocumentExtensions.Xps)
         );
 
         var file = _fileManager.GetFile(relativeFilePath);
@@ -69,7 +69,7 @@ public class XpsDocumentConverter : IDocumentConverter {
             result = file.Path;
         }
         catch (Exception ex) {
-            CommonLog.Error(_logger, ex.Message, ex, tag: GetType().Tag);
+            Log.ConvertDocumentFailure(_logger, path, WellKnownDocumentExtensions.Xps, ex);
 
             result = Error.Failure(ex.Message, ex: ex);
         }

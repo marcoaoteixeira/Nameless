@@ -21,7 +21,6 @@ using Nameless.Windows.Hosting.Features.Notification;
 using Nameless.Windows.Hosting.Features.Office;
 using Nameless.Windows.Hosting.Features.TaskRunner;
 using Nameless.Windows.Hosting.Features.UI;
-using Nameless.Workers;
 
 namespace Nameless.Windows.Hosting;
 
@@ -40,29 +39,29 @@ internal static class WinHostFeatureCollectionExtensions {
         /// </returns>
         public static HostFeatureCollection CreateDefault() {
             return new HostFeatureCollection()
-                   .Add(new AppConfigurationHostFeature())
+                   .Add(new AppConfigurationWinHostFeature())
                    .Add(new ApplicationContextHostFeature())
-                   .Add(new BootstrapperHostFeature())
+                   .Add(new BootstrapperWinHostFeature())
                    .Add(new CommonHostFeature())
-                   .Add(new ContentDialogHostFeature())
-                   .Add(new DocumentServiceHostFeature())
-                   .Add(new EventPublisherHostFeature())
-                   .Add(new FileSystemDialogHostFeature())
+                   .Add(new ContentDialogWinHostFeature())
+                   .Add(new DocumentServiceWinHostFeature())
+                   .Add(new EventPublisherWinHostFeature())
+                   .Add(new FileSystemDialogWinHostFeature())
                    .Add(new FluentValidationHostFeature())
                    .Add(new LuceneHostFeature())
                    .Add(new MediatorHostFeature())
-                   .Add(new MessageDialogHostFeature())
-                   .Add(new MvvmHostFeature())
-                   .Add(new NavigationHostFeature())
-                   .Add(new OfficeHostFeature())
+                   .Add(new MessageDialogWinHostFeature())
+                   .Add(new MvvmWinHostFeature())
+                   .Add(new NavigationWinHostFeature())
+                   .Add(new OfficeWinHostFeature())
                    .Add(new PeriodicWorkerHostFeature())
                    .Add(new PhysicalFileManagerHostFeature())
                    .Add(new ResilienceHostFeature())
                    .Add(new SerilogHostFeature())
-                   .Add(new SnackBarHostFeature())
-                   .Add(new TaskRunnerHostFeature())
-                   .Add(new TranslatorHostFeature())
-                   .Add(new WindowHostFeature());
+                   .Add(new SnackBarWinHostFeature())
+                   .Add(new TaskRunnerWinHostFeature())
+                   .Add(new TranslatorWinHostFeature())
+                   .Add(new WindowWinHostFeature());
         }
 
         /// <summary>
@@ -78,7 +77,7 @@ internal static class WinHostFeatureCollectionExtensions {
         /// </returns>
         public static HostFeatureCollection CreateMinimal() {
             return new HostFeatureCollection()
-                   .Add(new AppConfigurationHostFeature())
+                   .Add(new AppConfigurationWinHostFeature())
                    .Add(new ApplicationContextHostFeature())
                    .Add(new CommonHostFeature())
                    .Add(new FluentValidationHostFeature())
@@ -87,7 +86,7 @@ internal static class WinHostFeatureCollectionExtensions {
                    .Add(new PhysicalFileManagerHostFeature())
                    .Add(new ResilienceHostFeature())
                    .Add(new SerilogHostFeature())
-                   .Add(new TranslatorHostFeature());
+                   .Add(new TranslatorWinHostFeature());
         }
     }
 }

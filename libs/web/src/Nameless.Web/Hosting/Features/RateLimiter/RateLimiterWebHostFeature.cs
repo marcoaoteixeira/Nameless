@@ -9,7 +9,7 @@ namespace Nameless.Web.Hosting.Features.RateLimiter;
 /// <summary>
 ///     Registers the request rate limiter, scanning the context assemblies, and uses its middleware.
 /// </summary>
-public class RateLimiterWebHostFeature : HostFeature<RateLimiterFeatureOptions>, IWebHostFeature {
+public class RateLimiterWebHostFeature : HostFeature<RateLimiterWebHostFeatureOptions>, IWebHostFeature {
     /// <inheritdoc />
     public override void Register(IHostApplicationBuilder builder, HostFeatureContext context) {
         var options = ActionHelper.FromDelegate(ConfigureFeature)

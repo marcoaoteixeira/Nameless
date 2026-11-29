@@ -30,7 +30,7 @@ public class WindowFactory : IWindowFactory {
     public TWindow Create<TWindow>() where TWindow : IWindow {
         try { return _provider.GetRequiredService<TWindow>(); }
         catch (Exception ex) {
-            CommonLog.Error(_logger, $"Can't initialize window of type {typeof(TWindow)}", ex, GetType().Tag);
+            Log.UnableResolveWindowObject(_logger, typeof(TWindow), ex);
 
             throw;
         }

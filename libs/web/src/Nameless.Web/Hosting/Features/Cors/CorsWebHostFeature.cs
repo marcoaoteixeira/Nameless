@@ -11,7 +11,7 @@ namespace Nameless.Web.Hosting.Features.Cors;
 /// <summary>
 ///     Registers CORS, configured through the configuration, and uses its middleware.
 /// </summary>
-public class CorsWebHostFeature : HostFeature<CorsFeatureOptions>, IWebHostFeature {
+public class CorsWebHostFeature : HostFeature<CorsWebHostFeatureOptions>, IWebHostFeature {
     /// <inheritdoc />
     public override void Register(IHostApplicationBuilder builder, HostFeatureContext context) {
         var options = ActionHelper.FromDelegate(ConfigureFeature);

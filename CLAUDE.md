@@ -45,7 +45,7 @@ A collection of reusable, implementation-agnostic .NET libraries targeting **net
   - `[UnitTest]` — isolated unit tests
   - `[IntegrationTest]` — tests that cross component/process boundaries
   - `[E2E]` — end-to-end tests
-- Do **not** enable `#nullable` in test projects — tests must be able to pass `null` without compiler warnings.
+- Nullable reference types (`#nullable` / `<Nullable>enable</Nullable>`) are allowed in test projects. When a test deliberately passes `null` to a non-nullable API, make the intent explicit (`null!`, nullable parameter types such as `string?` in `[Theory]` data) instead of suppressing the warnings.
 
 ## Documentation
 

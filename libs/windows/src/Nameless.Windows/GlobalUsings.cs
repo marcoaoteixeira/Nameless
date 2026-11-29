@@ -18,4 +18,4 @@ global using SysPath = System.IO.Path;
 global using SysFile = System.IO.File;
 global using SysDirectory = System.IO.Directory;
 
-global using static Nameless.Windows.WindowsConstants;
+global using static Nameless.Windows.StaticData;

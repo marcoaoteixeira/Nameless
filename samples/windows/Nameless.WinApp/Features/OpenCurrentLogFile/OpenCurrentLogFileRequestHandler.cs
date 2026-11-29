@@ -1,6 +1,5 @@
 ﻿using Nameless.Contracts;
 using Nameless.IO;
-using Nameless.IO.Physical;
 using Nameless.Mediator.Requests;
 using Nameless.WinApp.Infrastructure.Events;
 using Nameless.Windows.Events;
@@ -15,9 +14,9 @@ public class OpenCurrentLogFileRequestHandler : IRequestHandler<OpenCurrentLogFi
     private readonly IFileManager _fileManager;
     private readonly ITranslator<OpenCurrentLogFileRequestHandler> _translator;
 
-    public OpenCurrentLogFileRequestHandler(IEventPublisher eventPublisher, PhysicalFileManagerFactory fileManagerFactory, ITranslator<OpenCurrentLogFileRequestHandler> translator) {
+    public OpenCurrentLogFileRequestHandler(IEventPublisher eventPublisher, IFileManager fileManager, ITranslator<OpenCurrentLogFileRequestHandler> translator) {
         _eventPublisher = Throws.When.Null(eventPublisher);
-        _fileManager = Throws.When.Null(fileManagerFactory).GetOrCreate(AppContext.BaseDirectory);
+        _fileManager = Throws.When.Null(fileManager);
         _translator = Throws.When.Null(translator);
     }
 

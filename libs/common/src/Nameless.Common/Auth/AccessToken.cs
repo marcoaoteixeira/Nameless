@@ -34,8 +34,8 @@ public sealed record AccessToken(
     IReadOnlyDictionary<string, JsonElement>? Extra = null
 ) {
     /// <summary>
-    ///     Indicates whether the token expires within the given margin
-    ///     (or has already expired).
+    ///     Indicates whether the token expires within the given margin (or has
+    ///     already expired).
     /// </summary>
     /// <param name="timeProvider">
     ///     Source of the current instant.

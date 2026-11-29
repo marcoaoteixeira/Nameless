@@ -21,7 +21,7 @@ public sealed class WebHostFactory : HostFactory {
     /// </summary>
     /// <remarks>
     ///     The feature collection starts from
-    ///     <see cref="AppHostFeatureCollectionExtensions.CreateDefault"/>,
+    ///     <see cref="WebHostFeatureCollectionExtensions.CreateDefault"/>,
     ///     opt-in features included. Use <see cref="CreateMinimal"/> to
     ///     start from the minimal set instead.
     /// </remarks>
@@ -69,7 +69,7 @@ public sealed class WebHostFactory : HostFactory {
     /// </summary>
     /// <remarks>
     ///     The feature collection starts from
-    ///     <see cref="AppHostFeatureCollectionExtensions.CreateMinimal"/>,
+    ///     <see cref="WebHostFeatureCollectionExtensions.CreateMinimal"/>,
     ///     without the opt-in features; add the ones the application needs.
     ///     Use <see cref="CreateDefault"/> to start from the full set instead.
     /// </remarks>
@@ -92,8 +92,8 @@ public sealed class WebHostFactory : HostFactory {
         // Nameless libraries first: their built-ins (e.g. GlobalExceptionHandler)
         // are found by assembly scan.
         Assembly[] supportAssemblies = [
-            .. assemblies.Prepend(typeof(AssemblyMarker).Assembly)
-                         .Prepend(typeof(Nameless.AssemblyMarker).Assembly)
+            .. assemblies.Prepend(typeof(Nameless.AssemblyMarker).Assembly)
+                         .Prepend(typeof(AssemblyMarker).Assembly)
                          .Distinct()
         ];
 
@@ -128,7 +128,7 @@ public sealed class WebHostFactory : HostFactory {
     ///         </list>
     ///
     ///         The default feature order is defined by
-    ///         <see cref="AppHostFeatureCollectionExtensions.CreateDefault"/>.
+    ///         <see cref="WebHostFeatureCollectionExtensions.CreateDefault"/>.
     ///         A feature added last runs after every built-in in both phases,
     ///         which is where application services and endpoints belong.
     ///     </para>

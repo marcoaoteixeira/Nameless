@@ -47,8 +47,8 @@ public static class ScanNestedFeature {
 
 [UnitTest]
 public class MediatorFeatureOptionsTests {
-    private static MediatorFeatureOptions CreateSut() {
-        return new MediatorFeatureOptions().WithUseAssemblyScan(false);
+    private static MediatorHostFeatureOptions CreateSut() {
+        return new MediatorHostFeatureOptions().WithUseAssemblyScan(false);
     }
 
     [Fact]
@@ -234,7 +234,7 @@ public class MediatorFeatureOptionsTests {
     [Fact]
     public void Handlers_WithAssemblyScan_IgnoreManualRegistrations() {
         // arrange
-        var sut = new MediatorFeatureOptions().WithAssemblyFrom<MediatorFeatureOptionsTests>()
+        var sut = new MediatorHostFeatureOptions().WithAssemblyFrom<MediatorFeatureOptionsTests>()
                                               .WithRequestHandler(typeof(InspMultiHandler))
                                               .WithEventHandler(typeof(InspEventHandler))
                                               .WithStreamHandler(typeof(InspMultiStreamHandler));
@@ -269,7 +269,7 @@ public class MediatorFeatureOptionsTests {
     [Fact]
     public void RequestHandlers_WithAssemblyScan_FindsNestedPublicHandlers() {
         // arrange
-        var sut = new MediatorFeatureOptions().WithAssemblyFrom<MediatorFeatureOptionsTests>();
+        var sut = new MediatorHostFeatureOptions().WithAssemblyFrom<MediatorFeatureOptionsTests>();
 
         // act & assert
         Assert.Contains(typeof(ScanNestedFeature.Handler), sut.RequestHandlers);
@@ -278,7 +278,7 @@ public class MediatorFeatureOptionsTests {
     [Fact]
     public void RequestHandlers_WithAssemblyScan_ExcludesValueTypes() {
         // arrange
-        var sut = new MediatorFeatureOptions().WithAssemblyFrom<MediatorFeatureOptionsTests>();
+        var sut = new MediatorHostFeatureOptions().WithAssemblyFrom<MediatorFeatureOptionsTests>();
 
         // act & assert
         Assert.DoesNotContain(typeof(ScanStructRequestHandler), sut.RequestHandlers);

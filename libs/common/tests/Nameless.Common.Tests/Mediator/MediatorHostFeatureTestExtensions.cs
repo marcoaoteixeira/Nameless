@@ -10,7 +10,7 @@ namespace Nameless.Mediator;
 // method to MediatorHostFeature. Keeps the existing RegisterMediator(...)
 // call sites working against the host feature instead.
 internal static class MediatorHostFeatureTestExtensions {
-    public static IServiceCollection RegisterMediator(this IServiceCollection services, Action<MediatorFeatureOptions> configure) {
+    public static IServiceCollection RegisterMediator(this IServiceCollection services, Action<MediatorHostFeatureOptions> configure) {
         var builder = new HostApplicationBuilderMocker().WithServices(services)
                                                          .Build();
         var feature = new MediatorHostFeature();

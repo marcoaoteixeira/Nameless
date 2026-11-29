@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Nameless.Contracts;
 using Nameless.Logging;
 using Nameless.Registration;
 
@@ -27,28 +28,32 @@ public class DatabaseSeederAggregator : IDatabaseSeeder {
     ///     The logger.
     /// </param>
     public DatabaseSeederAggregator(IEnumerable<IDatabaseSeeder> seeders, ILogger<DatabaseSeederAggregator> logger) {
-        _seeders = seeders.OrderBy(seeder => seeder.Order);
-        _logger = logger;
+        _seeders = Throws.When.Null(seeders).OrderBy(seeder => seeder.Order);
+        _logger = Throws.When.Null(logger);
     }
 
     /// <inheritdoc />
     public async Task ExecuteAsync(DbContext dbContext, bool storeManagementOperation, CancellationToken cancellationToken) {
         using var logger = _logger.StartStopwatchLogger();
 
+        var currentSeeder = string.Empty;
+
         try {
             foreach (var seeder in _seeders) {
-                logger.Write($"Starting seeder: {seeder.GetType().Name}");
+                currentSeeder = seeder.GetType().GetPrettyName();
+
+                logger.Write($"Starting seeder: {currentSeeder}");
 
                 await seeder.ExecuteAsync(dbContext, storeManagementOperation, cancellationToken)
                             .SkipContextSync();
 
-                logger.Write($"Seeder {seeder.GetType().Name} finished.");
+                logger.Write($"Seeder {currentSeeder} finished.");
             }
 
             await dbContext.SaveChangesAsync(cancellationToken);
         }
         catch (Exception ex) {
-            CommonLog.Error(_logger, ex.Message, ex, GetType().Tag);
+            Log.ExecutionFailure(_logger, currentSeeder, ex);
 
             throw;
         }
@@ -58,19 +63,23 @@ public class DatabaseSeederAggregator : IDatabaseSeeder {
     public void Execute(DbContext dbContext, bool storeManagementOperation) {
         using var logger = _logger.StartStopwatchLogger();
 
+        var currentSeeder = string.Empty;
+
         try {
             foreach (var seeder in _seeders) {
-                logger.Write($"Starting seeder: {seeder.GetType().Name}");
+                currentSeeder = seeder.GetType().GetPrettyName();
+
+                logger.Write($"Starting seeder: {currentSeeder}");
 
                 seeder.Execute(dbContext, storeManagementOperation);
 
-                logger.Write($"Seeder {seeder.GetType().Name} finished.");
+                logger.Write($"Seeder {currentSeeder} finished.");
             }
 
             dbContext.SaveChanges();
         }
         catch (Exception ex) {
-            CommonLog.Error(_logger, ex.Message, ex, GetType().Tag);
+            Log.ExecutionFailure(_logger, currentSeeder, ex);
 
             throw;
         }

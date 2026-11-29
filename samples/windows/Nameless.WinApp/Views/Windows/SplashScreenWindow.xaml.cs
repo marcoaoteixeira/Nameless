@@ -55,8 +55,8 @@ public partial class SplashScreenWindow : ISplashScreenWindow {
     }
 
     private int GetBootstrapTimeout() {
-        return _configuration.GetSectionFor<BootstrapperOptions>()
+        return (int)_configuration.GetSectionFor<BootstrapperOptions>()
                              .GetOrCreate<BootstrapperOptions>()
-                             .WarmupTimeout;
+                             .Timeout.GetValueOrDefault().TotalMilliseconds;
     }
 }

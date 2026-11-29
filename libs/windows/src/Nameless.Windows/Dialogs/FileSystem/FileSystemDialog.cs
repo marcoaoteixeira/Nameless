@@ -1,9 +1,8 @@
-﻿using System.Windows;
-using Microsoft.Win32;
+﻿using Microsoft.Win32;
 using Nameless.Application;
 using Nameless.Contracts;
-using Nameless.Windows.Dialogs.FileSystem.Resources;
-using Nameless.Windows.Hosting.Features.Dialogs.FileSystem;
+using Nameless.Windows.Localization;
+using System.Windows;
 
 namespace Nameless.Windows.Dialogs.FileSystem;
 
@@ -12,13 +11,20 @@ namespace Nameless.Windows.Dialogs.FileSystem;
 /// </summary>
 public class FileSystemDialog : IFileSystemDialog {
     private readonly IApplicationContext _applicationContext;
+    private readonly ITranslator<FileSystemDialog> _translator;
 
     /// <summary>
     ///     Initializes a new instance of <see cref="FileSystemDialog"/> class.
     /// </summary>
-    /// <param name="applicationContext"></param>
-    public FileSystemDialog(IApplicationContext applicationContext) {
+    /// <param name="applicationContext">
+    ///     The application context.
+    /// </param>
+    /// <param name="translator">
+    ///     The translator
+    /// </param>
+    public FileSystemDialog(IApplicationContext applicationContext, ITranslator<FileSystemDialog> translator) {
         _applicationContext = Throws.When.Null(applicationContext);
+        _translator = Throws.When.Null(translator);
     }
 
     /// <inheritdoc />
@@ -40,8 +46,8 @@ public class FileSystemDialog : IFileSystemDialog {
 
         string GetFallbackTitle() {
             return options.Multiselect
-                ? FileSystemDialogResources.OpenDirectory_FallbackTitlePlural
-                : FileSystemDialogResources.OpenDirectory_FallbackTitle;
+                ? _translator["OpenDirectory_FallbackTitlePlural"]
+                : _translator["OpenDirectory_FallbackTitle"];
         }
     }
 
@@ -65,8 +71,8 @@ public class FileSystemDialog : IFileSystemDialog {
 
         string GetFallbackTitle() {
             return options.Multiselect
-                ? FileSystemDialogResources.OpenFile_FallbackTitlePlural
-                : FileSystemDialogResources.OpenFile_FallbackTitle;
+                ? _translator["OpenFile_FallbackTitlePlural"]
+                : _translator["OpenFile_FallbackTitle"];
         }
     }
 
@@ -78,7 +84,7 @@ public class FileSystemDialog : IFileSystemDialog {
 
         var dialog = new SaveFileDialog {
             DefaultDirectory = options.Root ?? _applicationContext.FileManager.Root,
-            Title = options.Title ?? FileSystemDialogResources.OpenSave_FallbackTitle,
+            Title = options.Title ?? _translator["OpenSave_FallbackTitle"],
             CheckFileExists = options.EnsureFileExistence,
             Filter = options.Filter,
             OverwritePrompt = options.OverwriteWarning,

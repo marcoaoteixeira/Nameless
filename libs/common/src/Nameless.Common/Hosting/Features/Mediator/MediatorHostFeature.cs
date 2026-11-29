@@ -13,7 +13,7 @@ namespace Nameless.Hosting.Features.Mediator;
 /// <summary>
 ///     Registers the mediator, scanning the context assemblies.
 /// </summary>
-public class MediatorHostFeature : HostFeature<MediatorFeatureOptions> {
+public class MediatorHostFeature : HostFeature<MediatorHostFeatureOptions> {
     /// <inheritdoc />
     public override void Register(IHostApplicationBuilder builder, HostFeatureContext context) {
         var options = ActionHelper.FromDelegate(ConfigureFeature).WithAssemblies(context.Assemblies);
@@ -26,7 +26,7 @@ public class MediatorHostFeature : HostFeature<MediatorFeatureOptions> {
         RegisterStreamHandler(services, options);
     }
 
-    private static void RegisterEventHandler(IServiceCollection services, MediatorFeatureOptions registration) {
+    private static void RegisterEventHandler(IServiceCollection services, MediatorHostFeatureOptions registration) {
         services.TryAddTransient<IEventHandlerInvoker, EventHandlerInvoker>();
 
         RegisterHandlers(
@@ -37,7 +37,7 @@ public class MediatorHostFeature : HostFeature<MediatorFeatureOptions> {
         );
     }
 
-    private static void RegisterRequestHandler(IServiceCollection services, MediatorFeatureOptions registration) {
+    private static void RegisterRequestHandler(IServiceCollection services, MediatorHostFeatureOptions registration) {
         services.TryAddTransient<IRequestHandlerInvoker, RequestHandlerInvoker>();
 
         // each access to the handlers collection executes the assembly
@@ -55,7 +55,7 @@ public class MediatorHostFeature : HostFeature<MediatorFeatureOptions> {
         }
     }
 
-    private static void RegisterStreamHandler(IServiceCollection services, MediatorFeatureOptions registration) {
+    private static void RegisterStreamHandler(IServiceCollection services, MediatorHostFeatureOptions registration) {
         services.TryAddTransient<IStreamHandlerInvoker, StreamHandlerInvoker>();
 
         RegisterHandlers(services, typeof(IStreamHandler<,>), registration.StreamHandlers, multiple: false);

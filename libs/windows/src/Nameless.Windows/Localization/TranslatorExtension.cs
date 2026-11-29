@@ -89,10 +89,9 @@ public class TranslatorExtension : MarkupExtension {
         var appConfigurationManager = provider.GetRequiredService<IAppConfigurationManager>();
 
         if (!CultureResolver.TryGet(appConfigurationManager.Language, out var culture)) {
-            CommonLog.Warning(
+            Log.UnableResolveCulture(
                 provider.GetLogger(typeof(TranslatorExtension)),
-                $"Unable to resolve culture '{appConfigurationManager.Language}'.",
-                typeof(TranslatorExtension).Tag
+                appConfigurationManager.Language
             );
         }
 

@@ -7,8 +7,8 @@ namespace Nameless.Application;
 ///     Application context options.
 /// </summary>
 [ExcludeFromCodeCoverage(Justification = CodeCoverage.Justifications.PocoStructure)]
-[ConfigurationSectionName("ApplicationContext")]
-public class ApplicationContextOptions {
+[ConfigurationSectionKey("ApplicationContext")]
+public record ApplicationContextOptions {
     /// <summary>
     ///     Gets or sets the name of the current environment.
     /// </summary>

@@ -96,7 +96,7 @@ public sealed class ClosedVoidOther(RequestLog log) : TracingVoidBehaviour<Other
 /// </summary>
 [IntegrationTest]
 public class PipelineBehaviorOrderingTests {
-    private static ServiceProvider BuildProvider(Action<MediatorFeatureOptions> configure) {
+    private static ServiceProvider BuildProvider(Action<MediatorHostFeatureOptions> configure) {
         var services = new ServiceCollection();
         services.AddSingleton<RequestLog>();
         services.RegisterMediator(registration => {
@@ -107,7 +107,7 @@ public class PipelineBehaviorOrderingTests {
         return services.BuildServiceProvider();
     }
 
-    private static void RegisterTyped(MediatorFeatureOptions registration) {
+    private static void RegisterTyped(MediatorHostFeatureOptions registration) {
         registration.WithRequestHandler(typeof(OrderedRequestHandler))
                     .WithRequestHandler(typeof(OtherRequestHandler))
                     .WithRequestPipelineBehavior(typeof(OpenTypedFirst<,>))
@@ -117,7 +117,7 @@ public class PipelineBehaviorOrderingTests {
                     .WithRequestPipelineBehavior(typeof(ClosedTypedOther));
     }
 
-    private static void RegisterVoid(MediatorFeatureOptions registration) {
+    private static void RegisterVoid(MediatorHostFeatureOptions registration) {
         registration.WithRequestHandler(typeof(OrderedVoidRequestHandler))
                     .WithRequestHandler(typeof(OtherVoidRequestHandler))
                     .WithRequestPipelineBehavior(typeof(OpenVoidFirst<>))

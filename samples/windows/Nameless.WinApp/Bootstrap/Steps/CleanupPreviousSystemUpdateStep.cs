@@ -113,7 +113,7 @@ public class CleanupPreviousSystemUpdateStep : StepBase {
                 var originalPath = SysPath.Combine(_environment.InstallDirectoryPath, match.Groups["name"].Value);
 
                 if (!SysFile.Exists(originalPath) && !SysDirectory.Exists(originalPath)) {
-                    CommonLog.Warning(_logger, $"Keeping self-update leftover '{entryPath}': its original '{originalPath}' does not exist, so this is the only surviving copy.", tag: GetType().Tag);
+                    _logger.LogWarning($"Keeping self-update leftover '{entryPath}': its original '{originalPath}' does not exist, so this is the only surviving copy.");
 
                     continue;
                 }
@@ -143,7 +143,7 @@ public class CleanupPreviousSystemUpdateStep : StepBase {
             else if (SysFile.Exists(path)) { SysFile.Delete(path); }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
-            CommonLog.Warning(_logger, $"Could not delete self-update leftover '{path}': {ex.Message}", tag: GetType().Tag);
+            _logger.LogWarning($"Could not delete self-update leftover '{path}': {ex.Message}");
         }
     }
 }

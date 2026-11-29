@@ -6,7 +6,9 @@ namespace Nameless.Collections.Generic;
 /// <summary>
 ///     Default implementation of <see cref="ICircularBuffer{TElement}" />.
 /// </summary>
-/// <typeparam name="TElement">Type of the element.</typeparam>
+/// <typeparam name="TElement">
+///     Type of the element.
+/// </typeparam>
 public class CircularBuffer<TElement> : ICircularBuffer<TElement> {
     private readonly TElement[] _buffer;
 
@@ -17,9 +19,7 @@ public class CircularBuffer<TElement> : ICircularBuffer<TElement> {
     private bool IsFull => Count == Capacity;
 
     /// <inheritdoc />
-    public TElement this[int index] {
-        get => _buffer[GetIndex(index)];
-    }
+    public TElement this[int index] => _buffer[GetIndex(index)];
 
     /// <inheritdoc />
     public int Count { get; private set; }
@@ -48,9 +48,8 @@ public class CircularBuffer<TElement> : ICircularBuffer<TElement> {
     /// </param>
     /// <param name="items">The startup items.</param>
     /// <exception cref="ArgumentOutOfRangeException">
-    ///     if <paramref name="capacity" /> is less than 1. Or
-    ///     if length of <paramref name="items" /> is greater than
-    ///     <paramref name="capacity" />.
+    ///     if <paramref name="capacity" /> is less than 1. Or if length of
+    ///     <paramref name="items" /> is greater than <paramref name="capacity" />.
     /// </exception>
     public CircularBuffer(int capacity, TElement[] items) {
         Throws.When.LowerThan(capacity, compare: 1);
@@ -74,11 +73,9 @@ public class CircularBuffer<TElement> : ICircularBuffer<TElement> {
 
         _start = 0;
 
-        // if our total count is different from the
-        // capacity request, set the end to the
-        // Count (any new item will be added from here)
-        // Otherwise; set the end and the start, this
-        // will override the items as we add new ones.
+        // if our total count is different from the capacity request, set the end
+        // to the Count (any new item will be added from here) Otherwise; set the
+        // end and the start, this will override the items as we add new ones.
         _end = Count != capacity ? Count : 0;
     }
 
@@ -106,8 +103,8 @@ public class CircularBuffer<TElement> : ICircularBuffer<TElement> {
 
     /// <inheritdoc />
     /// <remarks>
-    ///     <see cref="IndexOf" /> will compare if there is an element
-    ///     inside the buffer that is equal to the element specified using
+    ///     <see cref="IndexOf" /> will compare if there is an element inside the
+    ///     buffer that is equal to the element specified using
     ///     <see cref="object.Equals(object?, object?)" />.
     /// </remarks>
     public int IndexOf(TElement element) {
@@ -122,8 +119,8 @@ public class CircularBuffer<TElement> : ICircularBuffer<TElement> {
 
     /// <inheritdoc />
     /// <exception cref="InvalidOperationException">
-    ///     if <paramref name="array" /> does not have enough positions
-    ///     to copy all elements from circular buffer.
+    ///     if <paramref name="array" /> does not have enough positions to copy all
+    ///     elements from circular buffer.
     /// </exception>
     public void CopyTo(TElement[] array, int startIndex) {
         if (array.Length - startIndex < Count) {

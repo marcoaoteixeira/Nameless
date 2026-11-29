@@ -92,7 +92,7 @@ public static class ServiceProviderExtensions {
             }
 
             // 2nd attempt: from the configuration
-            var sectionName = ConfigurationSectionNameAttribute.GetSectionName<TOptions>();
+            var sectionName = ConfigurationSectionKeyAttribute.GetSectionKey<TOptions>();
             var configuration = self.GetService<IConfiguration>();
             var fromConfiguration = configuration?.GetSection(sectionName).Get<TOptions>();
             if (fromConfiguration is not null) {

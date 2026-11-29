@@ -15,8 +15,8 @@ public enum ClientAuthenticationType {
     ClientSecretPost,
 
     /// <summary>
-    ///     Public client: sends only <c>client_id</c> (e.g. Authorization
-    ///     Code with PKCE).
+    ///     Public client: sends only <c>client_id</c> (e.g. Authorization Code
+    ///     with PKCE).
     /// </summary>
     None
 }

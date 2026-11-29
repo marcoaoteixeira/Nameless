@@ -1,13 +1,14 @@
-﻿using System.Reflection;
-using Microsoft.Extensions.Configuration;
+﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using Nameless.Auth.Support;
 using Nameless.Configuration;
 using Nameless.Helpers;
 using Nameless.Hosting;
 using Nameless.Hosting.Features.Auth;
 using Nameless.Testing.Tools.Mockers.Hosting;
+using System.Reflection;
 
 namespace Nameless.Auth.OAuth;
 
@@ -16,7 +17,7 @@ public class OAuthAccessTokenProviderHostFeatureTests {
 
     private static IConfigurationManager CreateConfigurationManager(Action<OAuthClientOptions>? configureOptions = null) {
         var options = ActionHelper.FromDelegate(configureOptions);
-        var sectionName = ConfigurationSectionNameAttribute.GetSectionName<OAuthClientOptions>();
+        var sectionName = ConfigurationSectionKeyAttribute.GetSectionKey<OAuthClientOptions>();
         var dictionary = typeof(OAuthClientOptions).GetProperties(BindingFlags.Instance | BindingFlags.Public)
                                                    .ToDictionary(
                                                        keySelector: prop => $"{sectionName}:{prop.Name}",
@@ -89,7 +90,7 @@ public class OAuthAccessTokenProviderHostFeatureTests {
     }
 
     [Fact]
-    public void Invalid_OAuthClientOptions_FailAtRegistration_NotAtFirstUse() {
+    public void Invalid_OAuthClientOptions_FailAtFirstUse() {
         IConfigurationManager configurationManager = new ConfigurationManager();
         var builder = new HostApplicationBuilderMocker().WithServices(new ServiceCollection())
                                                         .WithConfiguration(configurationManager)
@@ -99,8 +100,10 @@ public class OAuthAccessTokenProviderHostFeatureTests {
 
         var feature = new OAuthAccessTokenProviderHostFeature();
 
-        Assert.Throws<ConfigurationBindingException>(
-            () => feature.Register(builder, new HostFeatureContext([], NullLogger.Instance))
+        feature.Register(builder, new HostFeatureContext([], NullLogger.Instance));
+
+        Assert.Throws<OptionsValidationException>(
+            () => builder.Services.BuildServiceProvider().GetOptions<OAuthClientOptions>().Value
         );
     }
 

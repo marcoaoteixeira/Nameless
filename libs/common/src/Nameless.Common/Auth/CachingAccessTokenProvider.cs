@@ -22,8 +22,7 @@ internal sealed class CachingAccessTokenProvider<TRequest> : IAccessTokenProvide
     private readonly ConcurrentDictionary<TRequest, CacheEntry> _entries;
 
     /// <summary>
-    ///     Number of entries held in memory; exists so tests can
-    ///     verify cleanup.
+    ///     Number of entries held in memory; exists so tests can verify cleanup.
     /// </summary>
     internal int EntryCount => _entries.Count;
 
@@ -37,8 +36,8 @@ internal sealed class CachingAccessTokenProvider<TRequest> : IAccessTokenProvide
     ///     Source of the current instant.
     /// </param>
     /// <param name="clockSkew">
-    ///     Margin before expiration in which a token is already considered
-    ///     expired. Defaults to 60 s.
+    ///     Margin before expiration in which a token is already considered expired.
+    ///     Defaults to 60 s.
     /// </param>
     /// <param name="comparer">
     ///     Key comparer; defaults to the equality of
@@ -75,17 +74,17 @@ internal sealed class CachingAccessTokenProvider<TRequest> : IAccessTokenProvide
         await entry.Gate.WaitAsync(cancellationToken).SkipContextSync();
 
         try {
-            // Callers that were waiting may find the token already
-            // renewed by another caller.
+            // Callers that were waiting may find the token already renewed by another
+            // caller.
             if (entry.Token is { } renewed && !renewed.IsExpired(_timeProvider, _clockSkew)) {
                 return renewed;
             }
 
             EvictExpiredEntries();
 
-            // The query uses the cancellation token of whoever holds the
-            // gate. If that caller cancels, the callers that were waiting
-            // take over the query instead of getting stuck.
+            // The query uses the cancellation token of whoever holds the gate. If that
+            // caller cancels, the callers that were waiting take over the query instead
+            // of getting stuck.
             var token = await _inner.GetTokenAsync(request, cancellationToken).ConfigureAwait(continueOnCapturedContext: false);
 
             entry.Token = token;
@@ -93,8 +92,8 @@ internal sealed class CachingAccessTokenProvider<TRequest> : IAccessTokenProvide
             return token;
         }
         catch when (entry.Token is null) {
-            // Without a token the entry only occupies memory (e.g.
-            // authorization codes that failed).
+            // Without a token the entry only occupies memory (e.g. authorization codes that
+            // failed).
             _entries.TryRemove(new KeyValuePair<TRequest, CacheEntry>(request, entry));
 
             throw;
@@ -114,15 +113,15 @@ internal sealed class CachingAccessTokenProvider<TRequest> : IAccessTokenProvide
     }
 
     /// <summary>
-    ///     Removes entries whose token has already expired, so the cache does
-    ///     not grow without bound when requests vary (e.g. a different
-    ///     authorization code on every call).
+    ///     Removes entries whose token has already expired, so the cache does not
+    ///     grow without bound when requests vary (e.g. a different authorization
+    ///     code on every call).
     /// </summary>
     private void EvictExpiredEntries() {
         foreach (var pair in _entries) {
-            // Entries without a token or with a query in flight (busy Gate)
-            // may belong to another caller in the middle of its first
-            // request, and removing them would break single-flight.
+            // Entries without a token or with a query in flight (busy Gate) may belong to
+            // another caller in the middle of its first request, and removing them would
+            // break single-flight.
             if (pair.Value.Token is { } token &&
                 token.IsExpired(_timeProvider, TimeSpan.Zero) &&
                 pair.Value.Gate.CurrentCount == 1) { _entries.TryRemove(pair); }
@@ -130,10 +129,10 @@ internal sealed class CachingAccessTokenProvider<TRequest> : IAccessTokenProvide
     }
 
     private sealed class CacheEntry {
-        // The semaphore is not disposed: a removed entry may still have
-        // callers waiting on it, and disposing it would make those callers
-        // fail. It holds no native resources unless AvailableWaitHandle is
-        // used, which it never is.
+        // The semaphore is not disposed: a removed entry may still have callers
+        // waiting on it, and disposing it would make those callers fail. It holds
+        // no native resources unless AvailableWaitHandle is used, which it never
+        // is.
         public SemaphoreSlim Gate { get; } = new(1, 1);
 
         public volatile AccessToken? Token;

@@ -9,13 +9,16 @@ namespace Nameless.Hosting.Features.Lucene;
 /// <summary>
 ///     Lucene Host Feature
 /// </summary>
-public class LuceneHostFeature : HostFeature<LuceneFeatureOptions> {
+public class LuceneHostFeature : HostFeature<LuceneHostFeatureOptions> {
     /// <inheritdoc />
     public override void Register(IHostApplicationBuilder builder, HostFeatureContext context) {
         var options = ActionHelper.FromDelegate(ConfigureFeature)
                                   .WithAssemblies(context.Assemblies);
 
-        builder.Services.ConfigureOptions<LuceneOptions>(builder.Configuration);
+        builder.Services.RegisterOptionsWithValidation<
+            LuceneOptions,
+            LuceneOptionsValidator
+        >(builder.Configuration);
 
         // All analyzer selectors should be resolved by the same interface
         // IAnalyzerSelector, hence using TryAddEnumerable

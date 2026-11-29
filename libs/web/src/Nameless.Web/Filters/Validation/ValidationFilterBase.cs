@@ -66,11 +66,7 @@ public abstract class ValidationFilterBase {
 
         var logger = provider.GetLogger<ValidationFilterBase>();
 
-        CommonLog.Warning(
-            logger,
-            message: $"Service '{nameof(IValidationService)}' is unavailable.",
-            tag: GetType().Tag
-        );
+        Log.ServiceUnavailable(logger);
 
         return isServiceUnavailable;
     }

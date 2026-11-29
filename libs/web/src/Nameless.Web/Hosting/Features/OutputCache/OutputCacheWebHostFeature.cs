@@ -11,7 +11,7 @@ namespace Nameless.Web.Hosting.Features.OutputCache;
 /// <summary>
 ///     Registers output cache, configured through the configuration, and uses its middleware.
 /// </summary>
-public class OutputCacheWebHostFeature : HostFeature<OutputCacheFeatureOptions>, IWebHostFeature {
+public class OutputCacheWebHostFeature : HostFeature<OutputCacheWebHostFeatureOptions>, IWebHostFeature {
     /// <inheritdoc />
     public override void Register(IHostApplicationBuilder builder, HostFeatureContext context) {
         var options = ActionHelper.FromDelegate(ConfigureFeature);

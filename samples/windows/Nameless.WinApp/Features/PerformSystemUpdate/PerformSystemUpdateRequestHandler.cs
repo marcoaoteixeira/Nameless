@@ -173,7 +173,7 @@ public class PerformSystemUpdateRequestHandler : IRequestHandler<PerformSystemUp
             await PublishProgressAsync("Success");
         }
         catch (Exception ex) {
-            CommonLog.Error(_logger, $"Post-commit success notification failed: {ex.Message}", ex, tag: GetType().Tag);
+            _logger.LogWarning($"Post-commit success notification failed: {ex.Message}", ex);
         }
     }
 
@@ -413,7 +413,7 @@ public class PerformSystemUpdateRequestHandler : IRequestHandler<PerformSystemUp
                 );
             }
             catch (Exception publishEx) {
-                CommonLog.Error(_logger, $"Self-heal warning publish failed for '{destinationPath}': {publishEx.Message}", publishEx, tag: GetType().Tag);
+                _logger.LogWarning($"Self-heal warning publish failed for '{destinationPath}': {publishEx.Message}", publishEx);
             }
         }
     }
@@ -467,7 +467,7 @@ public class PerformSystemUpdateRequestHandler : IRequestHandler<PerformSystemUp
                     await PublishStepFailureAsync("RollingBack", ex);
                 }
                 catch (Exception publishEx) {
-                    CommonLog.Error(_logger, $"Rollback-failure notification failed for '{swap.OriginalPath}': {publishEx.Message}", publishEx, tag: GetType().Tag);
+                    _logger.LogWarning($"Rollback-failure notification failed for '{swap.OriginalPath}': {publishEx.Message}", publishEx);
                 }
             }
         }

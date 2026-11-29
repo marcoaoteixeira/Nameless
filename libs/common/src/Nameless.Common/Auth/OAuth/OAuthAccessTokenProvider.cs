@@ -1,17 +1,18 @@
-﻿using System.Globalization;
+﻿using Microsoft.Extensions.Options;
+using Nameless.Contracts;
+using System.Globalization;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
-using Nameless.Contracts;
 
 namespace Nameless.Auth.OAuth;
 
 /// <summary>
 ///     Gets tokens from an OAuth 2.0 Token Endpoint (RFC 6749 §3.2 and §5).
 /// </summary>
-public sealed class OAuthAccessTokenProvider : AccessTokenProviderBase<OAuthTokenRequest> {
-    // Fields that already have a dedicated place in AccessToken;
-    // the rest go to Extra.
+public sealed class OAuthAccessTokenProvider : AccessTokenProvider<OAuthTokenRequest> {
+    // Fields that already have a dedicated place in AccessToken; the rest go to
+    // Extra.
     private static readonly HashSet<string> KnownFields = [
         "access_token", 
         "token_type", 
@@ -23,8 +24,8 @@ public sealed class OAuthAccessTokenProvider : AccessTokenProviderBase<OAuthToke
     private readonly OAuthClientOptions _options;
 
     /// <summary>
-    ///     Initializes a new instance of
-    ///     <see cref="OAuthAccessTokenProvider"/> class.
+    ///     Initializes a new instance of <see cref="OAuthAccessTokenProvider"/>
+    ///     class.
     /// </summary>
     /// <param name="httpClientFactory">
     ///     HTTP client factory.
@@ -41,8 +42,8 @@ public sealed class OAuthAccessTokenProvider : AccessTokenProviderBase<OAuthToke
     /// <exception cref="InvalidOperationException">
     ///     The options are incomplete or insecure.
     /// </exception>
-    public OAuthAccessTokenProvider(IHttpClientFactory httpClientFactory, string httpClientName, TimeProvider timeProvider, OAuthClientOptions options) : base(httpClientFactory, httpClientName, timeProvider) {
-        _options = Throws.When.Null(options).Validate();
+    public OAuthAccessTokenProvider(IHttpClientFactory httpClientFactory, string httpClientName, TimeProvider timeProvider, IOptions<OAuthClientOptions> options) : base(httpClientFactory, httpClientName, timeProvider) {
+        _options = Throws.When.Null(options).Value;
     }
 
     /// <inheritdoc />
@@ -59,14 +60,13 @@ public sealed class OAuthAccessTokenProvider : AccessTokenProviderBase<OAuthToke
             new MediaTypeWithQualityHeaderValue("application/json")
         );
 
-        // When client_id/client_secret go in the body, they are written after
-        // the request parameters so a CustomGrantRequest cannot override
-        // them.
+        // When client_id/client_secret go in the body, they are written after the
+        // request parameters so a CustomGrantRequest cannot override them.
         switch (_options.ClientAuthentication) {
             case ClientAuthenticationType.ClientSecretBasic:
-                // RFC 6749 §2.3.1 says to encode the id and secret before
-                // Base64. Spaces use %20 (not '+') because that is accepted
-                // by servers with and without form decoding.
+                // RFC 6749 §2.3.1 says to encode the id and secret before Base64. Spaces use
+                // %20 (not '+') because that is accepted by servers with and without form
+                // decoding.
                 var credentials = $"{Uri.EscapeDataString(_options.ClientId)}:{Uri.EscapeDataString(_options.ClientSecret!)}";
 
                 message.Headers.Authorization = new AuthenticationHeaderValue(
@@ -79,7 +79,7 @@ public sealed class OAuthAccessTokenProvider : AccessTokenProviderBase<OAuthToke
                 form["client_secret"] = _options.ClientSecret!;
                 break;
 
-            case ClientAuthenticationType.None:
+            default:
                 form["client_id"] = _options.ClientId;
                 break;
         }
@@ -115,8 +115,8 @@ public sealed class OAuthAccessTokenProvider : AccessTokenProviderBase<OAuthToke
 
     /// <inheritdoc />
     /// <remarks>
-    ///     Interprets the RFC 6749 §5.2 error format; if the body does not
-    ///     follow it, falls back to the generic handling.
+    ///     Interprets the RFC 6749 §5.2 error format; if the body does not follow
+    ///     it, falls back to the generic handling.
     /// </remarks>
     protected override async ValueTask<AccessTokenRequestException> CreateExceptionAsync(HttpResponseMessage response, CancellationToken cancellationToken) {
         var body = await response.Content.ReadAsStringAsync(cancellationToken).SkipContextSync();
@@ -136,8 +136,8 @@ public sealed class OAuthAccessTokenProvider : AccessTokenProviderBase<OAuthToke
             }
         }
         catch (JsonException) {
-            // Proxies and gateways often reply with HTML or plain text;
-            // that is not an OAuth error.
+            // Proxies and gateways often reply with HTML or plain text; that is not an
+            // OAuth error.
         }
 
         return new AccessTokenRequestException(
@@ -163,8 +163,7 @@ public sealed class OAuthAccessTokenProvider : AccessTokenProviderBase<OAuthToke
         foreach (var property in root.EnumerateObject()) {
             if (KnownFields.Contains(property.Name)) { continue; }
 
-            // Clone, because the JsonDocument is disposed before the
-            // caller uses the token.
+            // Clone, because the JsonDocument is disposed before the caller uses the token.
             extra ??= new Dictionary<string, JsonElement>(StringComparer.Ordinal);
 
             extra[property.Name] = property.Value.Clone();
@@ -206,4 +205,3 @@ public sealed class OAuthAccessTokenProvider : AccessTokenProviderBase<OAuthToke
         };
     }
 }
-

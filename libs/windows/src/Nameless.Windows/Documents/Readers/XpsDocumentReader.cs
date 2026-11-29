@@ -1,13 +1,14 @@
-﻿using System.IO;
+﻿using Microsoft.Extensions.Logging;
+using Nameless.Contracts;
+using Nameless.ObjectModel;
+using System.IO;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
+using System.Windows.Shapes;
 using System.Windows.Xps.Packaging;
-using Microsoft.Extensions.Logging;
-using Nameless.Contracts;
-using Nameless.ObjectModel;
 
 namespace Nameless.Windows.Documents.Readers;
 
@@ -52,11 +53,11 @@ public class XpsDocumentReader : IDocumentReader {
         return tcs.Task;
     }
 
-    private ContentResult GetContent(string filePath) {
+    private ContentResult GetContent(string path) {
         var sb = new StringBuilder();
 
         try {
-            using var xpsDocument = new XpsDocument(filePath, FileAccess.Read);
+            using var xpsDocument = new XpsDocument(path, FileAccess.Read);
 
             var fixedDocumentSequence = xpsDocument.GetFixedDocumentSequence();
             if (fixedDocumentSequence is null) {
@@ -79,7 +80,7 @@ public class XpsDocumentReader : IDocumentReader {
             }
         }
         catch (Exception ex) {
-            CommonLog.Error(_logger, ex.Message, ex, tag: GetType().Tag);
+            Log.GetDocumentContentFailure(_logger, path, ex);
 
             return Error.Failure(ex.Message, ex: ex);
         }

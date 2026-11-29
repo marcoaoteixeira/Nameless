@@ -5,10 +5,10 @@ namespace Nameless.Windows.Bootstrap;
 /// <summary>
 ///     The Bootstrap warmup options.
 /// </summary>
-[ConfigurationSectionName("Bootstrapper")]
-public class BootstrapperOptions {
+[ConfigurationSectionKey("Bootstrapper")]
+public record BootstrapperOptions {
     /// <summary>
-    ///     Gets or sets the timeout in milliseconds for the warmup.
+    ///     Gets or sets the timeout.
     /// </summary>
-    public int WarmupTimeout { get; set; } = -1;
+    public TimeSpan? Timeout { get; init; }
 }

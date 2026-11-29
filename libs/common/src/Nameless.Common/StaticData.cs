@@ -6,18 +6,7 @@ namespace Nameless;
 ///     Core library constant values.
 /// </summary>
 public static class StaticData {
-    /// <summary>
-    ///     Static class that holds parameters' names for environment variables.
-    /// </summary>
-    public static class EnvironmentTokens {
-        /// <summary>
-        ///     EnvironmentName parameter: DOTNET_RUNNING_IN_CONTAINER
-        /// </summary>
-        /// <remarks>
-        ///     Commonly used in web applications that runs in containers.
-        /// </remarks>
-        public const string DotnetRunningInContainer = "DOTNET_RUNNING_IN_CONTAINER";
-    }
+    internal const string Me = "NAMELESS_COMMON";
 
     /// <summary>
     ///     Static class containing a list of strings with common separator values.

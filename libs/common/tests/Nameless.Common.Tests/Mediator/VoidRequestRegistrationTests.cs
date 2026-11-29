@@ -19,8 +19,8 @@ public sealed class OpenGenericTypedHandler<TRequest, TResponse> : IRequestHandl
 
 [UnitTest]
 public class VoidRequestRegistrationTests {
-    private static MediatorFeatureOptions CreateSut() {
-        return new MediatorFeatureOptions().WithUseAssemblyScan(false);
+    private static MediatorHostFeatureOptions CreateSut() {
+        return new MediatorHostFeatureOptions().WithUseAssemblyScan(false);
     }
 
     // ── MediatorFeatureOptions ──────────────────────────────────────────────────
@@ -73,7 +73,7 @@ public class VoidRequestRegistrationTests {
     [Fact]
     public void RequestHandlers_WithAssemblyScan_FindsTypedAndVoidHandlers() {
         // arrange
-        var sut = new MediatorFeatureOptions().WithAssemblyFrom<VoidRequestHandler>();
+        var sut = new MediatorHostFeatureOptions().WithAssemblyFrom<VoidRequestHandler>();
 
         // act
         var handlers = sut.RequestHandlers;

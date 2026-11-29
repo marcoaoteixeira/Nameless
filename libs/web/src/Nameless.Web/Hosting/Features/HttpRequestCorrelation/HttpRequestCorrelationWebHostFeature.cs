@@ -11,9 +11,10 @@ namespace Nameless.Web.Hosting.Features.HttpRequestCorrelation;
 public class HttpRequestCorrelationWebHostFeature : HostFeature, IWebHostFeature {
     /// <inheritdoc />
     public override void Register(IHostApplicationBuilder builder, HostFeatureContext context) {
-        builder.Services.ConfigureOptions<HttpRequestCorrelationOptions>(
-            builder.Configuration
-        );
+        builder.Services.RegisterOptionsWithValidation<
+            HttpRequestCorrelationOptions,
+            HttpRequestCorrelationOptionsValidator
+        >(builder.Configuration);
     }
 
     /// <inheritdoc />

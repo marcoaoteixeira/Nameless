@@ -66,22 +66,22 @@ public class JsonTranslatorHotReloadTests {
     public void Changed_WithValidContentForCurrentCultureFile_ReloadsAndRaisesIndexerPropertyChanged() {
         // arrange
         var fileProvider = new FakeTranslationFileProvider()
-            .With("default", """{ "Section": { "Key1": "Text1" } }""");
+            .With("neutral", """{ "Section": { "Key1": "Text1" } }""");
 
         using var sut = CreateSut(fileProvider);
 
         // Normalizes the starting culture — the environment's current UI
-        // culture could otherwise already resolve to "default" by chance.
+        // culture could otherwise already resolve to "neutral" by chance.
         sut.SetCulture("en-US");
 
-        Assert.Equal("Text1", sut["Section_Key1"]); // first lookup — caches "default"
+        Assert.Equal("Text1", sut["Section_Key1"]); // first lookup — caches "neutral"
 
         var raised = false;
         sut.PropertyChanged += (_, args) => raised = args.PropertyName == "Item[]";
 
         // act: edit the file in place and notify, as a real watcher would.
-        fileProvider.With("default", """{ "Section": { "Key1": "Text1 (edited)" } }""");
-        fileProvider.Raise("default");
+        fileProvider.With("neutral", """{ "Section": { "Key1": "Text1 (edited)" } }""");
+        fileProvider.Raise("neutral");
 
         // assert
         Assert.True(raised);
@@ -92,21 +92,21 @@ public class JsonTranslatorHotReloadTests {
     public void Changed_WithMalformedJson_LogsKeepsLastKnownGoodState_AndDoesNotRaisePropertyChanged() {
         // arrange
         var fileProvider = new FakeTranslationFileProvider()
-            .With("default", """{ "Section": { "Key1": "Text1" } }""");
+            .With("neutral", """{ "Section": { "Key1": "Text1" } }""");
 
         var logger = new InMemoryLogger<JsonTranslator>();
         using var sut = CreateSut(fileProvider, logger);
 
         sut.SetCulture("en-US");
 
-        Assert.Equal("Text1", sut["Section_Key1"]); // caches the known-good "default" entries
+        Assert.Equal("Text1", sut["Section_Key1"]); // caches the known-good "neutral" entries
 
         var raised = false;
         sut.PropertyChanged += (_, args) => raised = args.PropertyName == "Item[]";
 
         // act: the on-disk edit corrupted the file (wrong shape).
-        fileProvider.With("default", """[ "not", "an", "object" ]""");
-        fileProvider.Raise("default");
+        fileProvider.With("neutral", """[ "not", "an", "object" ]""");
+        fileProvider.Raise("neutral");
 
         // assert: last known-good content still served, no refresh signal,
         // and the failure is actually logged (not silently swallowed).
@@ -114,14 +114,14 @@ public class JsonTranslatorHotReloadTests {
         Assert.Equal("Text1", sut["Section_Key1"]);
         // A JSON array cannot deserialize into Dictionary<string, string> —
         // System.Text.Json throws JsonException, logged at Error.
-        logger.VerifyError(message => message.Contains("default", StringComparison.Ordinal));
+        logger.VerifyError(message => message.Contains("neutral", StringComparison.Ordinal));
     }
 
     [Fact]
     public void Changed_WithInvalidJsonSyntax_LogsKeepsLastKnownGoodState_AndDoesNotRaisePropertyChanged() {
         // arrange
         var fileProvider = new FakeTranslationFileProvider()
-            .With("default", """{ "Section": { "Key1": "Text1" } }""");
+            .With("neutral", """{ "Section": { "Key1": "Text1" } }""");
 
         var logger = new InMemoryLogger<JsonTranslator>();
         using var sut = CreateSut(fileProvider, logger);
@@ -134,21 +134,21 @@ public class JsonTranslatorHotReloadTests {
         sut.PropertyChanged += (_, args) => raised = args.PropertyName == "Item[]";
 
         // act: a trailing comma — invalid JSON syntax, not just wrong shape.
-        fileProvider.With("default", """{ "Key1": "Text1", }""");
-        fileProvider.Raise("default");
+        fileProvider.With("neutral", """{ "Key1": "Text1", }""");
+        fileProvider.Raise("neutral");
 
         // assert
         Assert.False(raised);
         Assert.Equal("Text1", sut["Section_Key1"]);
-        logger.VerifyError(message => message.Contains("default", StringComparison.Ordinal));
+        logger.VerifyError(message => message.Contains("neutral", StringComparison.Ordinal));
     }
 
     [Fact]
     public void Changed_ForFileOutsideCurrentCultureFallbackChain_EvictsCachedEntry_SoALaterSetCulturePicksUpFreshContent() {
-        // arrange: currently resolving against "en-US" → "en" → "default".
+        // arrange: currently resolving against "en-US" → "en" → "neutral".
         // "pt-BR" is unrelated to what is currently displayed.
         var fileProvider = new FakeTranslationFileProvider()
-            .With("default", """{ "Section": { "Key1": "Text1" } }""")
+            .With("neutral", """{ "Section": { "Key1": "Text1" } }""")
             .With("pt-BR", """{ "Section": { "Key1": "TextoPT-BR" } }""");
 
         using var sut = CreateSut(fileProvider);
@@ -185,7 +185,7 @@ public class JsonTranslatorHotReloadTests {
     public void Changed_WhenFileNoLongerReadable_LogsKeepsLastKnownGoodState_AndDoesNotRaisePropertyChanged() {
         // arrange
         var fileProvider = new FakeTranslationFileProvider()
-            .With("default", """{ "Section": { "Key1": "Text1" } }""");
+            .With("neutral", """{ "Section": { "Key1": "Text1" } }""");
 
         var logger = new InMemoryLogger<JsonTranslator>();
         using var sut = CreateSut(fileProvider, logger);
@@ -198,20 +198,20 @@ public class JsonTranslatorHotReloadTests {
         sut.PropertyChanged += (_, args) => raised = args.PropertyName == "Item[]";
 
         // act: simulates the file being deleted or momentarily unreadable
-        // — TryRead now fails for "default" while the cached entries
+        // — TryRead now fails for "neutral" while the cached entries
         // remain untouched.
-        fileProvider.WithoutFile("default");
-        fileProvider.Raise("default");
+        fileProvider.WithoutFile("neutral");
+        fileProvider.Raise("neutral");
 
         // assert
         Assert.False(raised);
         Assert.Equal("Text1", sut["Section_Key1"]);
-        logger.VerifyWarning(message => message.Contains("default", StringComparison.Ordinal));
+        logger.VerifyWarning(message => message.Contains("neutral", StringComparison.Ordinal));
     }
 
     [Fact]
     public async Task Changed_RaisedConcurrentlyForTwoDifferentFiles_LeavesCacheConsistent_AndBothReloadsVisible() {
-        // arrange: "en-US" -> "en" -> "default" is the fallback chain for
+        // arrange: "en-US" -> "en" -> "neutral" is the fallback chain for
         // "en-US" — both "en-US" and "en" are in it at once, so a
         // concurrent reload of either is exercising the same _fileCache
         // and _translations fields OnFileChanged mutates without any
@@ -219,7 +219,7 @@ public class JsonTranslatorHotReloadTests {
         var fileProvider = new FakeTranslationFileProvider()
             .With("en-US", """{ "Section": { "Key1": "Specific" } }""")
             .With("en", """{ "Section": { "Key1": "Neutral", "Key2": "NeutralOnly" } }""")
-            .With("default", """{ "Section": { "Key1": "Default" } }""");
+            .With("neutral", """{ "Section": { "Key1": "Default" } }""");
 
         using var sut = CreateSut(fileProvider);
 
@@ -255,7 +255,7 @@ public class JsonTranslatorHotReloadTests {
     public void Dispose_UnsubscribesFromProviderChanged_SoFurtherRaisesHaveNoEffect() {
         // arrange
         var fileProvider = new FakeTranslationFileProvider()
-            .With("default", """{ "Section": { "Key1": "Text1" } }""");
+            .With("neutral", """{ "Section": { "Key1": "Text1" } }""");
 
         var sut = CreateSut(fileProvider);
 
@@ -269,8 +269,8 @@ public class JsonTranslatorHotReloadTests {
         // act
         sut.Dispose();
 
-        fileProvider.With("default", """{ "Section": { "Key1": "Text1 (edited)" } }""");
-        fileProvider.Raise("default");
+        fileProvider.With("neutral", """{ "Section": { "Key1": "Text1 (edited)" } }""");
+        fileProvider.Raise("neutral");
 
         // assert: disposed translator no longer reacts.
         Assert.False(raised);

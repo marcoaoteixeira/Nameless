@@ -32,7 +32,7 @@ public class GlobalExceptionHandler : IExceptionHandler {
 
     /// <inheritdoc />
     public ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken) {
-        CommonLog.Error(_logger, exception.Message, exception, tag: GetType().Tag);
+        Log.Capture(_logger, exception.Message, exception);
 
         httpContext.Response.StatusCode = exception switch {
             MS_ValidationException => StatusCodes.Status400BadRequest,

@@ -3,8 +3,8 @@
 /// <summary>Failure to obtain a token from a source.</summary>
 public class AccessTokenRequestException : Exception {
     /// <summary>
-    ///     HTTP status code of the response, or <see langword="null"/>
-    ///     if there was no response.
+    ///     HTTP status code of the response, or <see langword="null"/> if there was
+    ///     no response.
     /// </summary>
     public int? StatusCode { get; }
 
