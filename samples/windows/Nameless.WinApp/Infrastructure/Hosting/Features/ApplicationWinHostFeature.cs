@@ -3,7 +3,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Nameless.Application;
 using Nameless.Hosting;
 using Nameless.Hosting.Features.EntityFrameworkCore;
-using Nameless.Hosting.Features.FileManager;
 using Nameless.Hosting.Features.Logging;
 using Nameless.WinApp.Data;
 using Nameless.Windows;
@@ -12,25 +11,18 @@ using Nameless.Windows.Localization;
 using Serilog;
 using Serilog.Formatting.Compact;
 
-namespace Nameless.WinApp.Infrastructure;
+namespace Nameless.WinApp.Infrastructure.Hosting.Features;
 
-internal static class ApplicationHostFeature {
+internal static class ApplicationWinHostFeature {
     public static void Configure(HostFeatureCollection features) {
         ConfigureTranslatorHostFeature(features);
         ConfigureEntityFrameworkCoreHostFeature(features);
         ConfigureLoggingFeature(features);
-        ConfigureFileManagerFeature(features);
         ConfigureSystemUpdateFeature(features);
     }
 
     private static void ConfigureSystemUpdateFeature(HostFeatureCollection features) {
-        features.Add(new SystemUpdateHostFeature());
-    }
-
-    private static void ConfigureFileManagerFeature(HostFeatureCollection features) {
-        features.Replace<PhysicalFileManagerHostFeature>(
-            new CustomFileManagerHostFeature()
-        );
+        features.Add(new SystemUpdateWinHostFeature());
     }
 
     private static void ConfigureTranslatorHostFeature(HostFeatureCollection features) {

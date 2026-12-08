@@ -23,7 +23,7 @@ public static class ConfigurationExtensions {
         /// </returns>
         public IConfigurationSection GetSectionFor<T>() {
             return self.GetSection(
-                ConfigurationSectionKeyAttribute.GetSectionKey<T>()
+                ConfigurationSectionKeyAttribute.GetMetadata<T>().Key
             );
         }
 

@@ -5,8 +5,13 @@ namespace Nameless.Web.HealthCheck;
 /// <summary>
 ///     Health check configuration options.
 /// </summary>
-[ConfigurationSectionKey("HealthCheck")]
+[ConfigurationSectionKey(SectionKey)]
 public record HealthCheckOptions {
+    /// <summary>
+    ///     The section key for this option.
+    /// </summary>
+    public const string SectionKey = "HealthCheck";
+
     /// <summary>
     ///     Gets or sets the liveness route path. Default is <c>health</c>.
     /// </summary>

@@ -2,7 +2,7 @@
 using Microsoft.AspNetCore.Http;
 using Nameless.Contracts;
 
-namespace Nameless.Web.Correlation;
+namespace Nameless.Web.Traceability;
 
 /// <summary>
 ///     HTTP context extension methods.
@@ -21,7 +21,7 @@ public static class HttpContextExtensions {
         ///     otherwise, <see langword="false"/>.
         /// </returns>
         public bool TryGetCorrelationID([NotNullWhen(returnValue: true)] out string? output) {
-            return self.TryGetCorrelationID(HttpRequestCorrelationDefaults.HeaderKey, out output);
+            return self.TryGetCorrelationID(TraceabilityDefaults.HttpRequestCorrelation.HeaderKey, out output);
         }
 
         /// <summary>

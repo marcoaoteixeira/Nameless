@@ -7,8 +7,8 @@ namespace Nameless.WinApp.Infrastructure.GitHub;
 /// </summary>
 public sealed class GitHubReleaseClientException : Exception {
     /// <summary>
-    ///     Whether this failure is GitHub's unauthenticated rate limit
-    ///     (60 requests/hour per IP) being exhausted.
+    ///     Whether this failure is GitHub's unauthenticated rate limit (60 requests
+    ///     /hour per IP) being exhausted.
     /// </summary>
     public bool IsRateLimited { get; }
 
@@ -33,11 +33,7 @@ public sealed class GitHubReleaseClientException : Exception {
     /// <param name="innerException">
     ///     The underlying exception, if any.
     /// </param>
-    public GitHubReleaseClientException(
-        string message,
-        bool isRateLimited = false,
-        DateTimeOffset? rateLimitResetsAt = null,
-        Exception? innerException = null) : base(message, innerException) {
+    public GitHubReleaseClientException(string message, bool isRateLimited = false, DateTimeOffset? rateLimitResetsAt = null, Exception? innerException = null) : base(message, innerException) {
         IsRateLimited = isRateLimited;
         RateLimitResetsAt = rateLimitResetsAt;
     }

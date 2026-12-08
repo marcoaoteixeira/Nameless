@@ -3,7 +3,7 @@
 	<PropertyGroup>
 		<RootNamespace>Nameless.WinApp</RootNamespace>
 		<OutputType>WinExe</OutputType>
-		<TargetFramework>net10.0-windows</TargetFramework>
+		<TargetFramework>net11.0-windows</TargetFramework>
 		<RuntimeIdentifier>win-x64</RuntimeIdentifier>
 		<Nullable>enable</Nullable>
 		<ImplicitUsings>enable</ImplicitUsings>
@@ -13,17 +13,20 @@
 		<GenerateDocumentationFile>False</GenerateDocumentationFile>
 		<NoWarn>$(NoWarn);CS1591;NU1903</NoWarn>
 		<ApplicationIcon>Resources\icons\application.ico</ApplicationIcon>
-		<!-- The self-update feature compares AssemblyInformationalVersion
-		     against GitHub release tags; a trailing "+<sha>" would never
-		     match a release's "-p:Version={VERSION}" stamp. -->
+		<!--
+			The self-update feature compares AssemblyInformationalVersion against GitHub
+			release tags; a trailing "+<sha>" would never match a release's
+			"-p:Version={VERSION}" stamp.
+		-->
 		<IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
 	</PropertyGroup>
 
-	<!-- Self-update marker: only the release workflow passes
-	     "-p:SelfUpdateEnabled=true" (see the release contract, §3). A dev
-	     build never carries this attribute, which is how
-	     ISystemUpdateEnvironment.IsSelfUpdateEnabled refuses to run the
-	     update outside a real release. -->
+	<!--
+		Self-update marker: only the release workflow passes "-p:SelfUpdateEnabled=true"
+		(see the release contract, §3). A dev build never carries this attribute, which
+		is how ISystemUpdateEnvironment.IsSelfUpdateEnabled refuses to run the update
+		outside a real release.
+	-->
 	<ItemGroup Condition="'$(SelfUpdateEnabled)' == 'true'">
 		<AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
 			<_Parameter1>Nameless.WinApp.SelfUpdate</_Parameter1>
@@ -43,16 +46,18 @@
 
 	<ItemGroup>
 		<Content Include="appsettings.json">
-		  <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 		</Content>
 		<Content Include="Resources\icons\application.ico" />
-		<!-- JSON translation files read by JsonTranslator's disk-backed
-		     ITranslationFileProvider (see TranslatorOptions.RootPath). -->
+		<!--
+			JSON translation files read by JsonTranslator's disk-backed
+			ITranslationFileProvider (see TranslatorOptions.RootPath).
+		-->
 		<Content Include="Resources\loc\neutral.json">
-		  <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 		</Content>
 		<Content Include="Resources\loc\pt-BR.json">
-		  <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 		</Content>
 	</ItemGroup>
 
@@ -70,18 +75,12 @@
 
 	<ItemGroup>
 		<PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
-		<PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" />
 		<PackageReference Include="Serilog.Formatting.Compact" />
 		<PackageReference Include="Serilog.Sinks.File" />
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\..\..\libs\common\src\Nameless.Common\Nameless.Common.csproj" />
 		<ProjectReference Include="..\..\..\libs\windows\src\Nameless.Windows\Nameless.Windows.csproj" />
-	</ItemGroup>
-
-	<ItemGroup>
-	  <Folder Include="Data\Configs\" />
 	</ItemGroup>
 
 </Project>

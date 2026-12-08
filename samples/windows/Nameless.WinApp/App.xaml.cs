@@ -1,7 +1,7 @@
 ﻿using System.Reflection;
 using System.Windows;
 using Microsoft.Extensions.DependencyInjection;
-using Nameless.WinApp.Infrastructure;
+using Nameless.WinApp.Infrastructure.Hosting.Features;
 using Nameless.WinApp.Views.Windows;
 using Nameless.Windows;
 using Nameless.Windows.AppConfiguration;
@@ -18,7 +18,7 @@ public partial class App {
     private static WinHost CurrentHost { get; } = WinHostFactory.CreateDefault(
         args: BuildHostArgs(),
         assemblies: [typeof(App).Assembly],
-        configureFeatures: ApplicationHostFeature.Configure
+        configureFeatures: ApplicationWinHostFeature.Configure
     ).Wrap();
 
     // IApplicationContext.Version must come from the same assembly-stamped

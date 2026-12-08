@@ -2,19 +2,24 @@
 using Microsoft.OpenApi;
 using Nameless.Auth.OAuth;
 
-namespace Nameless.Web.Scalar.HttpSecurity.OAuth;
+namespace Nameless.Web.OpenApi;
 
 /// <summary>
-///     Scalar HTTP Security OAuth (Open API) Document Transformer
+///     OAuth (Open API) Document Transformer
 /// </summary>
-public class ScalarHttpSecurityOAuthDocumentTransformer : IOpenApiDocumentTransformer {
+public class OAuthDocumentTransformer : IOpenApiDocumentTransformer {
+    /// <summary>
+    ///     Gets the security scheme name used by the document transformer.
+    /// </summary>
+    public const string SecuritySchemeName = "OAuth";
+
     /// <inheritdoc />
     public Task TransformAsync(OpenApiDocument document, OpenApiDocumentTransformerContext context, CancellationToken cancellationToken) {
         var options = context.ApplicationServices.GetOptions<OAuthClientOptions>().Value;
 
         document.Components ??= new OpenApiComponents();
         document.Components.SecuritySchemes ??= new Dictionary<string, IOpenApiSecurityScheme>();
-        document.Components.SecuritySchemes[ScalarHttpSecurityOAuthHelper.SecuritySchemeName] = new OpenApiSecurityScheme {
+        document.Components.SecuritySchemes[SecuritySchemeName] = new OpenApiSecurityScheme {
             Type = SecuritySchemeType.OAuth2,
             Flows = new OpenApiOAuthFlows {
                 ClientCredentials = new OpenApiOAuthFlow {

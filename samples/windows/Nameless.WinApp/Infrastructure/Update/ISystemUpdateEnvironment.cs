@@ -1,4 +1,4 @@
-namespace Nameless.WinApp.Infrastructure;
+namespace Nameless.WinApp.Infrastructure.Update;
 
 /// <summary>
 ///     Test seam for the process-level facts the self-update feature needs

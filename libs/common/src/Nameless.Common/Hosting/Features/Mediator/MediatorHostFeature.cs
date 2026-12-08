@@ -16,7 +16,8 @@ namespace Nameless.Hosting.Features.Mediator;
 public class MediatorHostFeature : HostFeature<MediatorHostFeatureOptions> {
     /// <inheritdoc />
     public override void Register(IHostApplicationBuilder builder, HostFeatureContext context) {
-        var options = ActionHelper.FromDelegate(ConfigureFeature).WithAssemblies(context.Assemblies);
+        var options = ActionHelper.FromDelegate(ConfigureFeature)
+                                  .WithAssemblies(context.Assemblies);
         var services = builder.Services;
 
         services.TryAddTransient<IMediator, MediatorImpl>();
@@ -29,12 +30,7 @@ public class MediatorHostFeature : HostFeature<MediatorHostFeatureOptions> {
     private static void RegisterEventHandler(IServiceCollection services, MediatorHostFeatureOptions registration) {
         services.TryAddTransient<IEventHandlerInvoker, EventHandlerInvoker>();
 
-        RegisterHandlers(
-            services,
-            typeof(IEventHandler<>),
-            registration.EventHandlers,
-            multiple: true
-        );
+        RegisterHandlers(services, typeof(IEventHandler<>), registration.EventHandlers, multiple: true);
     }
 
     private static void RegisterRequestHandler(IServiceCollection services, MediatorHostFeatureOptions registration) {

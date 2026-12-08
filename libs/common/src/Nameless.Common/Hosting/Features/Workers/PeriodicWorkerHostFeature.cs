@@ -2,6 +2,7 @@
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Nameless.Helpers;
+using Nameless.Workers;
 
 namespace Nameless.Hosting.Features.Workers;
 
@@ -13,6 +14,10 @@ public sealed class PeriodicWorkerHostFeature : HostFeature<PeriodicWorkerHostFe
     public override void Register(IHostApplicationBuilder builder, HostFeatureContext context) {
         var options = ActionHelper.FromDelegate(ConfigureFeature)
                                   .WithAssemblies(context.Assemblies);
+
+        builder.Services.ConfigureOptionsFor<PeriodicWorkerOptions, PeriodicWorkerOptionsValidator>(
+            builder.Configuration
+        );
 
         builder.Services.TryAddEnumerable(options.Workers.Select(
             implementation => ServiceDescriptor.Singleton(

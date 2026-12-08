@@ -22,47 +22,48 @@ namespace Nameless.WinApp.Features.PerformApplicationBackup;
 ///     Default handler for <see cref="PerformApplicationBackupRequest"/>.
 /// </summary>
 public class PerformApplicationBackupRequestHandler : IRequestHandler<PerformApplicationBackupRequest, string> {
-    private readonly IApplicationContext _applicationContext;
-    private readonly IAppConfigurationManager _appConfigurationManager;
     private readonly AppDbContext _dbContext;
-    private readonly IIndexProvider _indexProvider;
-    private readonly IOptions<LuceneOptions> _luceneOptions;
+    private readonly IAppConfigurationManager _appConfigurationManager;
+    private readonly IApplicationContext _applicationContext;
     private readonly IEventPublisher _eventPublisher;
+    private readonly IIndexProvider _indexProvider;
     private readonly ITranslator<PerformApplicationBackupRequestHandler> _translator;
+    private readonly IOptions<LuceneOptions> _luceneOptions;
 
     /// <summary>
     ///     Initializes a new instance of
     ///     <see cref="PerformApplicationBackupRequestHandler"/> class.
     /// </summary>
-    /// <param name="applicationContext">
-    ///     The application context.
+    /// <param name="dbContext">
+    ///     The application database context.
     /// </param>
     /// <param name="appConfigurationManager">
     ///     The application configuration manager.
     /// </param>
-    /// <param name="dbContext">
-    ///     The application database context.
-    /// </param>
-    /// <param name="indexProvider">
-    ///     The Lucene index provider.
-    /// </param>
-    /// <param name="luceneOptions">
-    ///     The Lucene options.
+    /// <param name="applicationContext">
+    ///     The application context.
     /// </param>
     /// <param name="eventPublisher">
     ///     The event publisher.
     /// </param>
+    /// <param name="indexProvider">
+    ///     The Lucene index provider.
+    /// </param>
     /// <param name="translator">
     ///     The translator.
     /// </param>
+    /// <param name="luceneOptions">
+    ///     The Lucene options.
+    /// </param>
     public PerformApplicationBackupRequestHandler(
-        IApplicationContext applicationContext,
-        IAppConfigurationManager appConfigurationManager,
         AppDbContext dbContext,
-        IIndexProvider indexProvider,
-        IOptions<LuceneOptions> luceneOptions,
+        IAppConfigurationManager appConfigurationManager,
+        IApplicationContext applicationContext,
         IEventPublisher eventPublisher,
-        ITranslator<PerformApplicationBackupRequestHandler> translator) {
+        IIndexProvider indexProvider,
+        ITranslator<PerformApplicationBackupRequestHandler> translator,
+        IOptions<LuceneOptions> luceneOptions
+    ) {
         _applicationContext = Throws.When.Null(applicationContext);
         _appConfigurationManager = Throws.When.Null(appConfigurationManager);
         _dbContext = Throws.When.Null(dbContext);
@@ -79,74 +80,62 @@ public class PerformApplicationBackupRequestHandler : IRequestHandler<PerformApp
         var timestamp = DateTimeOffset.UtcNow;
         var tempDirectory = _applicationContext.FileManager.GetTemporaryDirectory(timestamp);
 
+        // Step 0: ensure temp working directory existence.
+        tempDirectory.Create();
+
         try {
-            await PublishProgressAsync("Starting");
+            await PublishInformationAsync("Starting");
 
-            // Step 2: settings changed this session only hit disk at app
+            // Step 1: settings changed this session only hit disk at app
             // exit otherwise; back up stale or possibly-absent data without this.
-            try {
-                await _appConfigurationManager.SaveChangesAsync(cancellationToken);
-            }
+            try { await _appConfigurationManager.SaveChangesAsync(cancellationToken); }
             catch (Exception ex) {
-                await PublishStepFailureAsync("SavingConfiguration", ex);
+                await PublishFailureAsync("SavingConfiguration", ex);
 
                 throw;
             }
 
-            // Step 3: parity/best-effort — actual consistency comes from
+            // Step 2: parity/best-effort — actual consistency comes from
             // the SQLite online-backup API used below, not this call.
-            await PublishProgressAsync("ClosingDatabaseConnection");
+            await PublishInformationAsync("ClosingDatabaseConnection");
 
-            try {
-                await _dbContext.Database.CloseConnectionAsync();
-            }
+            try { await _dbContext.Database.CloseConnectionAsync(); }
             catch (Exception ex) {
-                await PublishStepFailureAsync("ClosingDatabaseConnection", ex);
+                await PublishFailureAsync("ClosingDatabaseConnection", ex);
 
                 throw;
             }
 
-            // Step 4: per-run temp working directory.
-            tempDirectory.Create();
-
-            // Step 5: copy app.config, if it exists.
-            try {
-                await CopyConfigurationFileAsync(tempDirectory);
-            }
+            // Step 3: copy app.config, if it exists.
+            try { await CopyConfigurationFileAsync(tempDirectory); }
             catch (Exception ex) {
-                await PublishStepFailureAsync("CopyingConfigurationFile", ex);
+                await PublishFailureAsync("CopyingConfigurationFile", ex);
 
                 throw;
             }
 
-            // Step 6: SQLite online backup.
-            await PublishProgressAsync("BackingUpDatabase");
+            // Step 4: SQLite online backup.
+            await PublishInformationAsync("BackingUpDatabase");
 
-            try {
-                await BackupDatabaseAsync(tempDirectory, cancellationToken);
-            }
+            try { await BackupDatabaseAsync(tempDirectory, cancellationToken); }
             catch (Exception ex) {
-                await PublishStepFailureAsync("BackingUpDatabase", ex);
+                await PublishFailureAsync("BackingUpDatabase", ex);
 
                 throw;
             }
 
-            // Step 7: close every Lucene index and copy the on-disk files.
-            await PublishProgressAsync("BackingUpLuceneIndex");
+            // Step 5: close every Lucene index and copy the on-disk files.
+            await PublishInformationAsync("BackingUpLuceneIndex");
 
-            try {
-                _indexProvider.CloseAll();
-
-                CopyLuceneIndexDirectory(tempDirectory);
-            }
+            try { CopyLuceneIndexDirectory(tempDirectory); }
             catch (Exception ex) {
-                await PublishStepFailureAsync("BackingUpLuceneIndex", ex);
+                await PublishFailureAsync("BackingUpLuceneIndex", ex);
 
                 throw;
             }
 
-            // Step 8: zip everything up.
-            await PublishProgressAsync("CreatingArchive");
+            // Step 6: zip everything up.
+            await PublishInformationAsync("CreatingArchive");
 
             var destinationFilePath = GetDestinationFilePath(timestamp);
 
@@ -162,35 +151,34 @@ public class PerformApplicationBackupRequestHandler : IRequestHandler<PerformApp
             catch (Exception ex) {
                 DeletePartialArchive(destinationFilePath);
 
-                await PublishStepFailureAsync("CreatingArchive", ex);
+                await PublishFailureAsync("CreatingArchive", ex);
 
                 throw;
             }
 
-            // Step 9: done.
-            await PublishProgressAsync("Success");
+            // Step 7: done.
+            await PublishSuccessAsync("Success");
 
             return destinationFilePath;
         }
-        finally {
-            DeleteTempDirectory(tempDirectory);
-        }
+        finally { DeleteTempDirectory(tempDirectory); }
     }
 
     private async Task CopyConfigurationFileAsync(IDirectory tempDirectory) {
         var configFile = _applicationContext.FileManager.GetFile(Constants.BackupRecovery.AppConfigFileName);
 
         if (!configFile.Exists) {
-            await _eventPublisher.WarningAsync<BackupRecoveryProgressNotificationEvent>(
-                _translator["HandleAsync_CopyingConfigurationFile_Missing"]
-            );
+            await PublishWarningAsync("CopyingConfigurationFile_Missing");
 
             return;
         }
 
-        var destinationPath = SysPath.Combine(tempDirectory.Path, Constants.BackupRecovery.AppConfigFileName);
+        var destinationPath = SysPath.Combine(
+            tempDirectory.Path,
+            Constants.BackupRecovery.AppConfigFileName
+        );
 
-        SysFile.Copy(configFile.Path, destinationPath, overwrite: true);
+        configFile.Copy(destinationPath, overwrite: true);
     }
 
     private async Task BackupDatabaseAsync(IDirectory tempDirectory, CancellationToken cancellationToken) {
@@ -204,7 +192,10 @@ public class PerformApplicationBackupRequestHandler : IRequestHandler<PerformApp
         // real data — treat a missing source as "nothing to back up yet".
         if (!databaseFile.Exists) { return; }
 
-        var destinationDatabasePath = SysPath.Combine(tempDirectory.Path, Constants.Database.FileName);
+        var destinationDatabasePath = SysPath.Combine(
+            tempDirectory.Path,
+            Constants.Database.FileName
+        );
 
         var sourceConnectionString = new SqliteConnectionStringBuilder {
             DataSource = databaseFile.Path,
@@ -226,23 +217,33 @@ public class PerformApplicationBackupRequestHandler : IRequestHandler<PerformApp
         cancellationToken.ThrowIfCancellationRequested();
 
         // Synchronous API: keep the TaskRunner window responsive.
-        await Task.Run(() => sourceConnection.BackupDatabase(destinationConnection), cancellationToken);
+        await Task.Run(
+            action: () => sourceConnection.BackupDatabase(destinationConnection),
+            cancellationToken
+        );
     }
 
     private void CopyLuceneIndexDirectory(IDirectory tempDirectory) {
-        var luceneDirectory = _applicationContext.FileManager.GetDirectory(_luceneOptions.Value.DirectoryRelativePath);
+        _indexProvider.CloseAll();
+
+        var luceneDirectory = _applicationContext.FileManager.GetDirectory(
+            _luceneOptions.Value.DirectoryRelativePath
+        );
 
         // A missing folder means "nothing to back up yet", not an error.
         if (!luceneDirectory.Exists) { return; }
 
-        var destinationLuceneDirectoryPath = SysPath.Combine(tempDirectory.Path, luceneDirectory.Name);
+        var destinationLuceneDirectoryPath = SysPath.Combine(
+            tempDirectory.Path,
+            luceneDirectory.Name
+        );
 
         CopyDirectoryRecursive(luceneDirectory.Path, destinationLuceneDirectoryPath);
     }
 
-    // No existing recursive-copy helper exists in the repo for this; kept
-    // private to this handler per the plan (a shared abstraction is only
-    // worth it if a second consumer appears).
+    // No existing recursive-copy helper exists in the repo for this; kept private
+    // to this handler per the plan (a shared abstraction is only worth it if a
+    // second consumer appears).
     private static void CopyDirectoryRecursive(string sourceDirectoryPath, string destinationDirectoryPath) {
         SysDirectory.CreateDirectory(destinationDirectoryPath);
 
@@ -250,15 +251,24 @@ public class PerformApplicationBackupRequestHandler : IRequestHandler<PerformApp
             var fileName = SysPath.GetFileName(filePath);
 
             // Skip Lucene's write lock: copying it risks a stale-locked copy.
-            if (string.Equals(fileName, "write.lock", StringComparison.OrdinalIgnoreCase)) { continue; }
+            if (string.Equals(fileName, "write.lock", StringComparison.OrdinalIgnoreCase)) {
+                continue;
+            }
 
-            SysFile.Copy(filePath, SysPath.Combine(destinationDirectoryPath, fileName), overwrite: true);
+            SysFile.Copy(
+                sourceFileName: filePath,
+                destFileName: SysPath.Combine(destinationDirectoryPath, fileName),
+                overwrite: true
+            );
         }
 
         foreach (var directoryPath in SysDirectory.EnumerateDirectories(sourceDirectoryPath)) {
             var directoryName = SysPath.GetFileName(directoryPath);
 
-            CopyDirectoryRecursive(directoryPath, SysPath.Combine(destinationDirectoryPath, directoryName));
+            CopyDirectoryRecursive(
+                sourceDirectoryPath: directoryPath,
+                destinationDirectoryPath: SysPath.Combine(destinationDirectoryPath, directoryName)
+            );
         }
     }
 
@@ -292,15 +302,27 @@ public class PerformApplicationBackupRequestHandler : IRequestHandler<PerformApp
         catch (UnauthorizedAccessException) { /* best effort */ }
     }
 
-    private Task PublishProgressAsync(string suffix) {
+    private Task PublishInformationAsync(string suffix) {
         return _eventPublisher.InformationAsync<BackupRecoveryProgressNotificationEvent>(
             _translator[$"HandleAsync_{suffix}"]
         );
     }
 
-    private Task PublishStepFailureAsync(string suffix, Exception exception) {
+    private Task PublishWarningAsync(string suffix) {
+        return _eventPublisher.WarningAsync<BackupRecoveryProgressNotificationEvent>(
+            _translator[$"HandleAsync_{suffix}"]
+        );
+    }
+
+    private Task PublishFailureAsync(string suffix, Exception exception) {
         return _eventPublisher.FailureAsync<BackupRecoveryProgressNotificationEvent>(
             _translator[$"HandleAsync_{suffix}_Failure", exception.Message]
+        );
+    }
+
+    private Task PublishSuccessAsync(string suffix) {
+        return _eventPublisher.SuccessAsync<BackupRecoveryProgressNotificationEvent>(
+            _translator[$"HandleAsync_{suffix}"]
         );
     }
 }

@@ -6,8 +6,13 @@ namespace Nameless.Web.OutputCache;
 ///     Represents a policy that defines how long a cache is allowed
 ///     live.
 /// </summary>
-[ConfigurationSectionKey("OutputCachePolicies")]
+[ConfigurationSectionKey(SectionKey, UseChildren = true)]
 public record OutputCachePolicyOptions {
+    /// <summary>
+    ///     The section key for this option.
+    /// </summary>
+    public const string SectionKey = "OutputCachePolicies";
+
     /// <summary>
     ///     Gets or sets the duration.
     /// </summary>

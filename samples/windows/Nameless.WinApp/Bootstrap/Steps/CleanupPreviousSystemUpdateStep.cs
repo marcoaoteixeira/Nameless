@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 using Microsoft.Extensions.Logging;
 using Nameless.Application;
 using Nameless.Contracts;
-using Nameless.WinApp.Infrastructure;
+using Nameless.WinApp.Infrastructure.Update;
 using Nameless.Windows;
 using Nameless.Windows.Bootstrap;
 using Nameless.Windows.Bootstrap.Notification;
@@ -24,12 +24,12 @@ namespace Nameless.WinApp.Bootstrap.Steps;
 ///     after the swap commits.
 /// </remarks>
 public class CleanupPreviousSystemUpdateStep : StepBase {
-    // Release contract-adjacent safety fence (plan §3.6, §5.3): must match
-    // only a direct child literally named "{name}.old-{14 digits}" or
-    // ".update-{...}{14 digits}", and nothing else — not "logs", not
-    // "App_Data", not the running exe's own name, not a near-miss variant
-    // with the wrong digit count or an extra suffix. Getting this wrong
-    // means deleting live application files on every third startup step.
+    // Release contract-adjacent safety fence (plan §3.6, §5.3): must match only a
+    // direct child literally named "{name}.old-{14 digits}" or
+    // ".update-{...}{14 digits}", and nothing else — not "logs", not "App_Data",
+    // not the running exe's own name, not a near-miss variant with the wrong digit
+    // count or an extra suffix. Getting this wrong means deleting live application
+    // files on every third startup step.
     private static readonly Regex OldSiblingPattern = new(@"^(?<name>.+)\.old-\d{14}$", RegexOptions.Compiled | RegexOptions.CultureInvariant);
     private static readonly Regex StagingOrProbePattern = new(@"^\.update-(probe-)?\d{14}$", RegexOptions.Compiled | RegexOptions.CultureInvariant);
 

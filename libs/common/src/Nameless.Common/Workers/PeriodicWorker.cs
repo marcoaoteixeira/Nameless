@@ -1,7 +1,6 @@
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using Nameless.Configuration;
+using Microsoft.Extensions.Options;
 using Nameless.Contracts;
 
 namespace Nameless.Workers;
@@ -10,7 +9,7 @@ namespace Nameless.Workers;
 ///     Represents a worker that executes an action every defined interval.
 /// </summary>
 public abstract class PeriodicWorker : BackgroundService {
-    private readonly IConfiguration _configuration;
+    private readonly IOptionsMonitor<PeriodicWorkerOptions> _monitor;
     private readonly Lazy<PeriodicWorkerOptions> _options;
 
     /// <summary>
@@ -28,14 +27,14 @@ public abstract class PeriodicWorker : BackgroundService {
     /// <summary>
     ///     Initializes a new instance of <see cref="PeriodicWorker"/> class.
     /// </summary>
-    /// <param name="configuration">
-    ///     The configuration.
+    /// <param name="monitor">
+    ///     The options monitor.
     /// </param>
     /// <param name="logger">
     ///     The logger.
     /// </param>
-    protected PeriodicWorker(IConfiguration configuration, ILogger logger) {
-        _configuration = Throws.When.Null(configuration);
+    protected PeriodicWorker(IOptionsMonitor<PeriodicWorkerOptions> monitor, ILogger logger) {
+        _monitor = Throws.When.Null(monitor);
         _options = new Lazy<PeriodicWorkerOptions>(GetOptions);
 
         Logger = Throws.When.Null(logger);
@@ -79,9 +78,10 @@ public abstract class PeriodicWorker : BackgroundService {
     /// </returns>
     public abstract Task DoWorkAsync(CancellationToken cancellationToken);
 
-    private PeriodicWorkerOptions GetOptions() {
-        return _configuration.GetSectionFor<PeriodicWorkerOptions>()
-                             .GetOrThrow<PeriodicWorkerOptions>()
-                             .Validate();
+    /// <summary>
+    ///     Retrieves the periodic worker options.
+    /// </summary>
+    protected virtual PeriodicWorkerOptions GetOptions() {
+        return _monitor.Get(Name.ToAlphanumeric());
     }
 }

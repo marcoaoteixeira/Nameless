@@ -2,7 +2,7 @@
 using Microsoft.Extensions.Options;
 using Nameless.Contracts;
 
-namespace Nameless.Web.Correlation;
+namespace Nameless.Web.Traceability;
 
 /// <summary>
 ///     HTTP request correlation delegate handler.

@@ -15,15 +15,17 @@ public class LuceneHostFeature : HostFeature<LuceneHostFeatureOptions> {
         var options = ActionHelper.FromDelegate(ConfigureFeature)
                                   .WithAssemblies(context.Assemblies);
 
-        builder.Services.RegisterOptionsWithValidation<
-            LuceneOptions,
-            LuceneOptionsValidator
-        >(builder.Configuration);
+        builder.Services.ConfigureOptionsFor<LuceneOptions, LuceneOptionsValidator>(
+            builder.Configuration
+        );
 
         // All analyzer selectors should be resolved by the same interface
         // IAnalyzerSelector, hence using TryAddEnumerable
         builder.Services.TryAddEnumerable(options.AnalyzerSelectors.Select(
-            implementation => ServiceDescriptor.Singleton(typeof(IAnalyzerSelector), implementation)
+            implementation => ServiceDescriptor.Singleton(
+                typeof(IAnalyzerSelector),
+                implementation
+            )
         ));
 
         builder.Services.TryAddSingleton<IAnalyzerProvider, AnalyzerProvider>();

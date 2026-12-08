@@ -4,13 +4,14 @@ using System.Net.Http;
 using System.Net.Http.Json;
 using System.Text;
 using Nameless.Contracts;
+using Nameless.WinApp.Infrastructure.Hosting.Features;
 
 namespace Nameless.WinApp.Infrastructure.GitHub;
 
 /// <summary>
 ///     Default <see cref="IGitHubReleaseClient"/> implementation, backed by
 ///     a typed <see cref="HttpClient"/> registered by
-///     <see cref="SystemUpdateHostFeature"/>.
+///     <see cref="SystemUpdateWinHostFeature"/>.
 /// </summary>
 public sealed class GitHubReleaseClient : IGitHubReleaseClient {
     private readonly HttpClient _httpClient;
@@ -28,9 +29,9 @@ public sealed class GitHubReleaseClient : IGitHubReleaseClient {
 
     /// <inheritdoc />
     public async Task<IReadOnlyList<GitHubRelease>> ListReleasesAsync(CancellationToken cancellationToken) {
-        var requestUri = $"repos/{Constants.SystemUpdate.RepositoryOwner}/{Constants.SystemUpdate.RepositoryName}/releases?per_page=30&page=1";
+        const string RequestUri = $"repos/{Constants.SystemUpdate.RepositoryOwner}/{Constants.SystemUpdate.RepositoryName}/releases?per_page=30&page=1";
 
-        using var request = new HttpRequestMessage(HttpMethod.Get, requestUri);
+        using var request = new HttpRequestMessage(HttpMethod.Get, RequestUri);
         using var response = await SendAsync(request, HttpCompletionOption.ResponseContentRead, cancellationToken);
 
         var releases = await response.Content.ReadFromJsonAsync<IReadOnlyList<GitHubRelease>>(cancellationToken);
@@ -98,8 +99,8 @@ public sealed class GitHubReleaseClient : IGitHubReleaseClient {
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested) {
             // HttpClient.Timeout surfaces as a TaskCanceledException (an
-            // OperationCanceledException) even though the caller's token
-            // was never signaled — the check above tells the two apart.
+            // OperationCanceledException) even though the caller's token was never
+            // signaled — the check above tells the two apart.
             throw new GitHubReleaseClientException("The request to GitHub timed out.");
         }
         catch (HttpRequestException ex) {
@@ -132,8 +133,8 @@ public sealed class GitHubReleaseClient : IGitHubReleaseClient {
                 );
             }
 
-            // Best-effort: the body may carry GitHub's error message, but
-            // a failure to read it must not mask the status-code failure.
+            // Best-effort: the body may carry GitHub's error message, but a failure to read
+            // it must not mask the status-code failure.
             string? body = null;
 
             try { body = await response.Content.ReadAsStringAsync(cancellationToken); }

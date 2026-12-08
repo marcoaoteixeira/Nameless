@@ -1,6 +1,9 @@
-﻿using System.Collections.Specialized;
+﻿using Nameless.Contracts;
+using System.Buffers;
+using System.Collections.Specialized;
 using System.Globalization;
 using System.Net;
+using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -11,14 +14,21 @@ namespace Nameless;
 ///     Extension methods for <see cref="string" />.
 /// </summary>
 public static class StringExtensions {
-    /// <param name="self">The current <see cref="string" />.</param>
+    private static readonly SearchValues<char> AllowedAlphanumeric = SearchValues.Create("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz");
+
+    /// <param name="self">
+    ///     The current <see cref="string" />.
+    /// </param>
     extension(string self) {
         /// <summary>
         ///     Remove diacritics from <paramref name="self" /> <see cref="string" />.
-        ///     Diacritics are signs, such as an accent or cedilla, which when written above or below a letter indicates
-        ///     a difference in pronunciation from the same letter when unmarked or differently marked.
+        ///     Diacritics are signs, such as an accent or cedilla, which when written
+        ///     above or below a letter indicates a difference in pronunciation from
+        ///     the same letter when unmarked or differently marked.
         /// </summary>
-        /// <returns>A new <see cref="string" /> without diacritics.</returns>
+        /// <returns>
+        ///     A new <see cref="string" /> without diacritics.
+        /// </returns>
         public string RemoveDiacritics() {
             var normalized = self.Normalize(NormalizationForm.FormD);
             var stringBuilder = new StringBuilder();
@@ -503,6 +513,56 @@ public static class StringExtensions {
                            : @char.ToString()
                        ))
                    .ToLower();
+        }
+
+        /// <summary>
+        ///     Returns only the ASCII letters and digits of the current string value.
+        /// </summary>
+        /// <exception cref="ArgumentNullException">
+        ///     The current string value is <see langword="null"/>.
+        /// </exception>
+        /// <exception cref="ArgumentException">
+        ///     The current string value is empty, whitespace, or has no ASCII
+        ///     alphanumeric characters.
+        /// </exception>
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        public string ToAlphanumeric() {
+            Throws.When.NullOrWhiteSpace(self);
+
+            ReadOnlySpan<char> source = self;
+
+            var firstInvalid = source.IndexOfAnyExcept(AllowedAlphanumeric);
+            if (firstInvalid < 0) {
+                return self; // already clean: no allocation
+            }
+
+            char[]? rented = null;
+            var buffer = source.Length <= 256
+                ? stackalloc char[256]
+                : rented = ArrayPool<char>.Shared.Rent(source.Length);
+
+            try {
+                source[..firstInvalid].CopyTo(buffer);
+                var written = firstInvalid;
+
+                foreach (var c in source[(firstInvalid + 1)..]) {
+                    if (char.IsAsciiLetterOrDigit(c)) {
+                        buffer[written++] = c;
+                    }
+                }
+
+                return written == 0 ?
+                    throw new ArgumentException(
+                        message: "Value contains no alphanumeric characters.",
+                        paramName: nameof(self)
+                    )
+                    : new string(buffer[..written]);
+            }
+            finally {
+                if (rented is not null) {
+                    ArrayPool<char>.Shared.Return(rented);
+                }
+            }
         }
     }
 }

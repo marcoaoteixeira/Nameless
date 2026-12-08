@@ -196,7 +196,7 @@ public sealed class HttpQueryOperationDocumentTransformer : IOpenApiDocumentTran
             Required = true,
             Content = mediaTypes.ToDictionary(
                 keySelector: mediaType => mediaType,
-                elementSelector: _ => new OpenApiMediaType { Schema = schema }
+                elementSelector: IOpenApiMediaType (_) => new OpenApiMediaType { Schema = schema }
             ),
         };
     }
@@ -224,7 +224,7 @@ public sealed class HttpQueryOperationDocumentTransformer : IOpenApiDocumentTran
 
                 response.Content = mediaTypes.ToDictionary(
                     keySelector: mediaType => mediaType,
-                    elementSelector: _ => new OpenApiMediaType { Schema = schema }
+                    elementSelector: IOpenApiMediaType (_) => new OpenApiMediaType { Schema = schema }
                 );
             }
 

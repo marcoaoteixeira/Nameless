@@ -10,10 +10,9 @@ namespace Nameless.Hosting.Features.Application;
 public class ApplicationContextHostFeature : HostFeature {
     /// <inheritdoc/>
     public override void Register(IHostApplicationBuilder builder, HostFeatureContext context) {
-        builder.Services.RegisterOptionsWithValidation<
-            ApplicationContextOptions,
-            ApplicationContextOptionsValidator
-        >(builder.Configuration);
+        builder.Services.ConfigureOptionsFor<ApplicationContextOptions, ApplicationContextOptionsValidator>(
+            builder.Configuration
+        );
 
         builder.Services.TryAddSingleton<IApplicationContext, ApplicationContext>();
     }

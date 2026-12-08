@@ -12,7 +12,7 @@ namespace Nameless.Hosting.Features.Auth;
 public abstract class AccessTokenProviderHostFeature<TRequest> : HostFeature<AccessTokenProviderHostFeatureOptions<TRequest>> where TRequest : notnull {
     /// <inheritdoc />
     public override void Register(IHostApplicationBuilder builder, HostFeatureContext context) {
-        var featureOptions = ActionHelper.FromDelegate(ConfigureFeature);
+        var options = ActionHelper.FromDelegate(ConfigureFeature);
         var httpClientName = $"token-source:{typeof(TRequest).Name}";
 
         builder.Services.TryAddSingleton(TimeProvider.System);
@@ -22,14 +22,14 @@ public abstract class AccessTokenProviderHostFeature<TRequest> : HostFeature<Acc
 
             var accessTokenProvider = CreateAccessTokenProvider(provider, httpClientName);
 
-            return featureOptions.UseCache
-                ? new CachingAccessTokenProvider<TRequest>(accessTokenProvider, timeProvider, featureOptions.ClockSkew, featureOptions.RequestComparer)
+            return options.UseCache
+                ? new CachingAccessTokenProvider<TRequest>(accessTokenProvider, timeProvider, options.ClockSkew, options.RequestComparer)
                 : accessTokenProvider;
         });
 
         var httpClientBuilder = builder.Services.AddHttpClient(httpClientName);
 
-        featureOptions.ConfigureHttpClient?.Invoke(
+        options.ConfigureHttpClient?.Invoke(
             httpClientBuilder
         );
     }

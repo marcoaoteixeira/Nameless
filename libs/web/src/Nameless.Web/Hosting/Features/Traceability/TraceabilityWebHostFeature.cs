@@ -1,20 +1,19 @@
 ﻿using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Hosting;
 using Nameless.Hosting;
-using Nameless.Web.Correlation;
+using Nameless.Web.Traceability;
 
-namespace Nameless.Web.Hosting.Features.HttpRequestCorrelation;
+namespace Nameless.Web.Hosting.Features.Traceability;
 
 /// <summary>
 ///     Registers the HTTP request correlation ID services and uses their middleware.
 /// </summary>
-public class HttpRequestCorrelationWebHostFeature : HostFeature, IWebHostFeature {
+public class TraceabilityWebHostFeature : HostFeature, IWebHostFeature {
     /// <inheritdoc />
     public override void Register(IHostApplicationBuilder builder, HostFeatureContext context) {
-        builder.Services.RegisterOptionsWithValidation<
-            HttpRequestCorrelationOptions,
-            HttpRequestCorrelationOptionsValidator
-        >(builder.Configuration);
+        builder.Services.ConfigureOptionsFor<HttpRequestCorrelationOptions, HttpRequestCorrelationOptionsValidator>(
+            builder.Configuration
+        );
     }
 
     /// <inheritdoc />

@@ -1,14 +1,17 @@
 ﻿using Nameless.Configuration;
-using Nameless.Diagnostics.CodeAnalysis;
 
 namespace Nameless.Application;
 
 /// <summary>
 ///     Application context options.
 /// </summary>
-[ExcludeFromCodeCoverage(Justification = CodeCoverage.Justifications.PocoStructure)]
-[ConfigurationSectionKey("ApplicationContext")]
+[ConfigurationSectionKey(SectionKey)]
 public record ApplicationContextOptions {
+    /// <summary>
+    ///     The section key for this option.
+    /// </summary>
+    public const string SectionKey = "ApplicationContext";
+
     /// <summary>
     ///     Gets or sets the name of the current environment.
     /// </summary>

@@ -1,6 +1,8 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
+using Moq;
 using Nameless.Configuration;
 
 namespace Nameless.Workers;
@@ -36,7 +38,7 @@ public class WorkerConfigTests {
         var workCalled = false;
 
         var worker = new ControllablePeriodicWorker(
-            CreateConfiguration(isEnabled: false),
+            CreateOptionsMonitor(isEnabled: false),
             NullLogger<PeriodicWorker>.Instance,
             _ => {
                 workCalled = true;
@@ -61,12 +63,10 @@ public class WorkerConfigTests {
     public async Task StartAsync_WithMissingConfigEntry_BackgroundTaskFaultsWithMissingConfigurationException() {
         // arrange
         var ct = TestContext.Current.CancellationToken;
-        var configuration = new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?>())
-            .Build();
+        var monitor = CreateOptionsMonitor();
 
         var worker = new SimplePeriodicWorker(
-            configuration,
+            monitor,
             NullLogger<PeriodicWorker>.Instance
         );
 
@@ -93,7 +93,7 @@ public class WorkerConfigTests {
         // arrange
         var ct = TestContext.Current.CancellationToken;
         var worker = new SimplePeriodicWorker(
-            CreateConfiguration(isEnabled: true, interval: "00:00:00"),
+            CreateOptionsMonitor(isEnabled: true, interval: "00:00:00"),
             NullLogger<PeriodicWorker>.Instance
         );
 
@@ -114,28 +114,29 @@ public class WorkerConfigTests {
     }
 
     // ─── helpers ─────────────────────────────────────────────────────────────
+    private static IOptionsMonitor<PeriodicWorkerOptions> CreateOptionsMonitor(bool isEnabled = true, string interval = "00:00:00.050")
+    {
+        var mocker = new Mock<IOptionsMonitor<PeriodicWorkerOptions>>();
 
-    private static IConfiguration CreateConfiguration(
-        bool isEnabled = true,
-        string interval = "00:00:00.050") {
-        return new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?> {
-                ["PeriodicWorkers:IsEnabled"] = isEnabled.ToString(),
-                ["PeriodicWorkers:Interval"] = interval,
-            })
-            .Build();
+        mocker.Setup(mock => mock.Get(It.IsAny<string>()))
+              .Returns(new PeriodicWorkerOptions {
+                  IsEnabled = isEnabled,
+                  Interval = TimeSpan.Parse(interval)
+              });
+
+        return mocker.Object;
     }
-
+    
     // ─── test doubles ─────────────────────────────────────────────────────────
 
-    public sealed class SimplePeriodicWorker(IConfiguration configuration, ILogger<PeriodicWorker> logger) : PeriodicWorker(configuration, logger) {
+    public sealed class SimplePeriodicWorker(IOptionsMonitor<PeriodicWorkerOptions> monitor, ILogger<PeriodicWorker> logger) : PeriodicWorker(monitor, logger) {
         public override string Name => nameof(SimplePeriodicWorker);
         public override Task DoWorkAsync(CancellationToken ct) {
             return Task.Delay(Timeout.Infinite, ct);
         }
     }
 
-    public sealed class ControllablePeriodicWorker(IConfiguration configuration, ILogger<PeriodicWorker> logger, Func<CancellationToken, Task> work) : PeriodicWorker(configuration, logger) {
+    public sealed class ControllablePeriodicWorker(IOptionsMonitor<PeriodicWorkerOptions> monitor, ILogger<PeriodicWorker> logger, Func<CancellationToken, Task> work) : PeriodicWorker(monitor, logger) {
         public override string Name => nameof(ControllablePeriodicWorker);
         public override Task DoWorkAsync(CancellationToken ct) {
             return work(ct);

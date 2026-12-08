@@ -61,15 +61,11 @@ public class PerformApplicationBackupRequestHandlerTests {
             DirectoryRelativePath = luceneDirectoryRelativePath ?? "lucene"
         });
 
-        var handler = new PerformApplicationBackupRequestHandler(
-            applicationContext: applicationContextMock.Object,
+        var handler = new PerformApplicationBackupRequestHandler(dbContext: dbContext,
             appConfigurationManager: appConfigurationManagerMock.Object,
-            dbContext: dbContext,
-            indexProvider: indexProviderMock.Object,
-            luceneOptions: luceneOptions,
+            applicationContext: applicationContextMock.Object,
             eventPublisher: eventPublisherMock.Object,
-            translator: FakeTranslator.For<PerformApplicationBackupRequestHandler>()
-        );
+            indexProvider: indexProviderMock.Object, translator: FakeTranslator.For<PerformApplicationBackupRequestHandler>(), luceneOptions: luceneOptions);
 
         return new Sut {
             Root = root,

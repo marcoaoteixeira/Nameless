@@ -60,16 +60,11 @@ public class PerformApplicationRestoreRequestHandlerTests {
             DirectoryRelativePath = luceneDirectoryRelativePath
         });
 
-        var handler = new PerformApplicationRestoreRequestHandler(
-            fileManager: fileManager,
-            dbContext: dbContext,
-            indexProvider: indexProviderMock.Object,
-            luceneOptions: luceneOptions,
+        var handler = new PerformApplicationRestoreRequestHandler(dbContext: dbContext,
             appConfigurationManager: appConfigurationManagerMock.Object,
             eventPublisher: eventPublisherMock.Object,
-            translator: FakeTranslator.For<PerformApplicationRestoreRequestHandler>(),
-            logger: NullLogger<PerformApplicationRestoreRequestHandler>.Instance
-        );
+            fileManager: fileManager,
+            indexProvider: indexProviderMock.Object, translator: FakeTranslator.For<PerformApplicationRestoreRequestHandler>(), luceneOptions: luceneOptions, logger: NullLogger<PerformApplicationRestoreRequestHandler>.Instance);
 
         return new Sut {
             Root = root,
@@ -627,15 +622,11 @@ public class PerformApplicationRestoreRequestHandlerTests {
         SysDirectory.CreateDirectory(luceneDirectoryPath);
         SysFile.WriteAllText(SysPath.Combine(luceneDirectoryPath, "segments.gen"), "round-trip-segment");
 
-        var backupHandler = new PerformApplicationBackupRequestHandler(
-            applicationContext: CreateApplicationContextMock(sut.FileManager).Object,
+        var backupHandler = new PerformApplicationBackupRequestHandler(dbContext: sut.DbContext,
             appConfigurationManager: sut.AppConfigurationManagerMock.Object,
-            dbContext: sut.DbContext,
-            indexProvider: sut.IndexProviderMock.Object,
-            luceneOptions: Options.Create(new LuceneOptions { DirectoryRelativePath = "lucene" }),
+            applicationContext: CreateApplicationContextMock(sut.FileManager).Object,
             eventPublisher: sut.EventPublisherMock.Object,
-            translator: FakeTranslator.For<PerformApplicationBackupRequestHandler>()
-        );
+            indexProvider: sut.IndexProviderMock.Object, translator: FakeTranslator.For<PerformApplicationBackupRequestHandler>(), luceneOptions: Options.Create(new LuceneOptions { DirectoryRelativePath = "lucene" }));
 
         var backupFilePath = await backupHandler.HandleAsync(new PerformApplicationBackupRequest(), TestContext.Current.CancellationToken);
 

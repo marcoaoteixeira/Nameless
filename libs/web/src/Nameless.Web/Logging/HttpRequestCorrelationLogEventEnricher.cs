@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
-using Nameless.Web.Correlation;
+using Nameless.Web.Traceability;
 using Serilog.Core;
 using Serilog.Events;
 

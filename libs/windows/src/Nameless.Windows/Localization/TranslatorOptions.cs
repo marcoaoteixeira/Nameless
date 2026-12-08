@@ -8,8 +8,13 @@ namespace Nameless.Windows.Localization;
 ///     Configuration options for the translator subsystem. Bound from the
 ///     <c>Translator</c> configuration section.
 /// </summary>
-[ConfigurationSectionKey("Translator")]
+[ConfigurationSectionKey(SectionKey)]
 public record TranslatorOptions {
+    /// <summary>
+    ///     Gets the configuration section key for the options.
+    /// </summary>
+    public const string SectionKey = "Translator";
+
     /// <summary>
     ///     Root path, relative to the application's base directory, where the
     ///     per-culture JSON translation files (<c>{culture}.json</c>,

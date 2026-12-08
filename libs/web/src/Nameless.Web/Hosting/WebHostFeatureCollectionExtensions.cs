@@ -11,7 +11,6 @@ using Nameless.Web.Hosting.Features.DataProtection;
 using Nameless.Web.Hosting.Features.Discoverability;
 using Nameless.Web.Hosting.Features.ExceptionHandling;
 using Nameless.Web.Hosting.Features.HealthCheck;
-using Nameless.Web.Hosting.Features.HttpRequestCorrelation;
 using Nameless.Web.Hosting.Features.Https;
 using Nameless.Web.Hosting.Features.Logging;
 using Nameless.Web.Hosting.Features.OpenApi;
@@ -21,6 +20,7 @@ using Nameless.Web.Hosting.Features.RequestTimeout;
 using Nameless.Web.Hosting.Features.Routing;
 using Nameless.Web.Hosting.Features.Scalar;
 using Nameless.Web.Hosting.Features.Telemetry;
+using Nameless.Web.Hosting.Features.Traceability;
 
 namespace Nameless.Web.Hosting;
 
@@ -43,7 +43,7 @@ internal static class WebHostFeatureCollectionExtensions {
                    .Add(new CommonWebHostFeature())
                    .Add(new ExceptionHandlingWebHostFeature())
                    .Add(new SerilogWebHostFeature())
-                   .Add(new HttpRequestCorrelationWebHostFeature())
+                   .Add(new TraceabilityWebHostFeature())
 
                    // Important: routing must come before any feature that relies on
                    // endpoint metadata, like CORS, rate limiter or authorization.
@@ -87,7 +87,7 @@ internal static class WebHostFeatureCollectionExtensions {
                    .Add(new CommonWebHostFeature())
                    .Add(new ExceptionHandlingWebHostFeature())
                    .Add(new SerilogWebHostFeature())
-                   .Add(new HttpRequestCorrelationWebHostFeature())
+                   .Add(new TraceabilityWebHostFeature())
 
                    // Important: routing must come before any feature that relies on
                    // endpoint metadata, like CORS, rate limiter or authorization.

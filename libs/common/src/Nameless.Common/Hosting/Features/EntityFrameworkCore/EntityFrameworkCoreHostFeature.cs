@@ -20,10 +20,9 @@ public class EntityFrameworkCoreHostFeature<TDbContext> : HostFeature<EntityFram
 
         var services = builder.Services;
 
-        services.RegisterOptionsWithValidation<
-            EntityFrameworkCoreOptions,
-            EntityFrameworkCoreOptionsValidator
-        >(builder.Configuration);
+        services.ConfigureOptionsFor<EntityFrameworkCoreOptions, EntityFrameworkCoreOptionsValidator>(
+            builder.Configuration
+        );
 
         RegisterInterceptors(services, options);
         RegisterDataSeeders(services, options);
@@ -46,7 +45,7 @@ public class EntityFrameworkCoreHostFeature<TDbContext> : HostFeature<EntityFram
     }
 
     private static void RegisterDataSeeders(IServiceCollection self, EntityFrameworkCoreHostFeatureOptions options) {
-        const string Key = "::database:seeder::dd499dc3-f896-4030-ba59-00f8bb2647e9";
+        const string Key = "::database:seeder::";
 
         self.TryAddTransient<DatabaseSeederAggregator>(provider => new DatabaseSeederAggregator(
             seeders: provider.GetKeyedServices<IDatabaseSeeder>(Key),

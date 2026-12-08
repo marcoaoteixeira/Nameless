@@ -18,10 +18,9 @@ public class HealthCheckWebHostFeature : HostFeature<HealthCheckWebHostFeatureOp
     public override void Register(IHostApplicationBuilder builder, HostFeatureContext context) {
         var options = ActionHelper.FromDelegate(ConfigureFeature);
 
-        builder.Services.RegisterOptionsWithValidation<
-            HealthCheckOptions,
-            HealthCheckOptionsValidator
-        >(builder.Configuration);
+        builder.Services.ConfigureOptionsFor<HealthCheckOptions, HealthCheckOptionsValidator>(
+            builder.Configuration
+        );
 
         var healthCheckBuilder = builder.Services.AddHealthChecks();
 

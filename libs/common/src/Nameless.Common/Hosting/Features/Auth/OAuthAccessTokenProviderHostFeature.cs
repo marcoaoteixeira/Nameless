@@ -11,12 +11,11 @@ namespace Nameless.Hosting.Features.Auth;
 public sealed class OAuthAccessTokenProviderHostFeature : AccessTokenProviderHostFeature<OAuthTokenRequest> {
     /// <inheritdoc />
     public override void Register(IHostApplicationBuilder builder, HostFeatureContext context) {
-        base.Register(builder, context);
+        builder.Services.ConfigureOptionsFor<OAuthClientOptions, OAuthClientOptionsValidation>(
+            builder.Configuration
+        );
 
-        builder.Services.RegisterOptionsWithValidation<
-            OAuthClientOptions,
-            OAuthClientOptionsValidation
-        >(builder.Configuration);
+        base.Register(builder, context);
     }
 
     /// <inheritdoc />

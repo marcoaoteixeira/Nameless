@@ -2,7 +2,7 @@
 using Microsoft.Extensions.Options;
 using Nameless.Contracts;
 
-namespace Nameless.Web.Correlation;
+namespace Nameless.Web.Traceability;
 
 /// <summary>
 ///     Correlation middleware that injects a correlation ID into the HTTP context.

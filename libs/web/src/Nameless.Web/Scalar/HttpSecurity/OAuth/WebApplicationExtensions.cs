@@ -12,7 +12,7 @@ namespace Nameless.Web.Scalar.HttpSecurity.OAuth;
 ///     <c>{ProxyUrl}?scalar_url={target}</c> and this endpoint forwards it
 ///     server-side. Only the configured token endpoint is allowed.
 /// </summary>
-public static class ScalarWebApplicationExtensions {
+public static class WebApplicationExtensions {
     /// <summary>
     ///     Gets the route for Scalar (proxy)
     /// </summary>
@@ -22,7 +22,7 @@ public static class ScalarWebApplicationExtensions {
         /// <summary>
         ///     Maps Scalar (proxy) endpoint for OAuth token requests.
         /// </summary>
-        public void MapScalarProxy() {
+        public void MapScalarOAuthProxy() {
             var options = app.Services.GetOptions<OAuthClientOptions>().Value;
 
             app.MapPost(ScalarRoute, async (HttpContext httpContext, IHttpClientFactory httpClientFactory, CancellationToken cancellationToken) => {
@@ -57,7 +57,16 @@ public static class ScalarWebApplicationExtensions {
                     response.Content.Headers.ContentType?.ToString() ?? ContentTypes.Json,
                     statusCode: (int)response.StatusCode
                 );
-            }).AllowAnonymous();
+            }).WithDisplayName("Scalar OAuth Proxy")
+              .WithDescription("""
+                               Proxies OAuth token requests from Scalar to the configured token endpoint.
+                               The target URL must match the configured endpoint; requests to any other
+                               target are rejected. The request body, content type, and Authorization
+                               header are forwarded to the token endpoint, and its response body, content
+                               type, and HTTP status code are returned to Scalar.
+                               """)
+              .AllowAnonymous()
+              .ExcludeFromDescription();
         }
     }
 }

@@ -1,6 +1,6 @@
 ﻿using Microsoft.Extensions.Options;
 
-namespace Nameless.Web.Correlation;
+namespace Nameless.Web.Traceability;
 
 /// <summary>
 ///     HTTP Request Correlation Options Validator
