@@ -1,11 +1,11 @@
 # Web: JSON-backed `IStringLocalizer` with hot-reload
 
-- Ticket: none yet (brainstorm outcome, 2026-12-16). Create a GitHub issue before implementation starts.
+- Ticket: [#214](https://github.com/marcoaoteixeira/Nameless/issues/214) (brainstorm outcome, 2026-12-16).
 - Stack: .NET 11 / ASP.NET Core / Blazor (**Server/SSR only**). Library `Nameless.Web`.
 - Agent pair: `backend-developer-dotnet` / `backend-reviewer-dotnet`. No frontend stack.
 - Work split: **BACKEND-ONLY, sequential.** Steps in §9.
 - UX spec: **not needed.** The library adds no screen; consumers own their text.
-- ADR: **ADR-004** (to write in step 10), see §11.
+- ADR: [ADR-004](../adr/ADR-004-Web-IStringLocalizer-Backed-By-Per-Culture-JSON-Files-Sectioned-By-Type-Name.md), see §11.
 - Branch: the current branch `refactor/configuration` has unrelated uncommitted work. Implementation must
   start on its own branch from `main`.
 - Reviews: software-architect (design) and qa-engineer (tests), 2026-12-16. Findings consolidated here,
@@ -203,7 +203,7 @@ Placement: `AddAfter<RoutingWebHostFeature>` (Microsoft middleware order: after 
 7. Reload.
 8. Feature.
 9. Integration (`PhysicalFileProvider`, TestServer).
-10. Docs: `Nameless.Web/README.md`, `CHANGELOG.md`, ADR-004.
+10. Docs: `Nameless.Web/README.md`, `CHANGELOG.md`.
 
 ## 10. Test cases
 

@@ -8,6 +8,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- `Nameless.Web` localizes through the standard `IStringLocalizer<T>` backed by one JSON
+  file per culture, through the new opt-in `JsonLocalizationWebHostFeature`. Files are
+  grouped by section, named after the C#-style full type name (`MyApp.Pages.Map<string, int>`),
+  loaded at startup (invalid files stop the application) and reloaded when they change (an
+  invalid edit keeps the last good content). Lookups fall back per key from the request UI
+  culture to `JsonLocalizationOptions.DefaultCulture`. The feature also configures request
+  localization from the cultures found, and reads files from a keyed, replaceable
+  `IFileProvider`. See ADR-004.
+  ([#214](https://github.com/marcoaoteixeira/Nameless/issues/214))
 - `Nameless.Windows`'s `JsonTranslator` hot-reloads translation files edited on disk while
   the app is running: `FileSystemTranslationFileProvider` now watches its `RootPath` folder
   with a `FileSystemWatcher`, debouncing rapid successive events for the same file through
