@@ -1,3 +1,4 @@
+using Nameless.Auth.OAuth;
 using Nameless.Hosting;
 using Nameless.Sample.WebApp.AutoGenCode;
 using Nameless.Web.Hosting;
@@ -26,11 +27,15 @@ internal class AppHostFeature : HostFeature, IWebHostFeature {
     public override string Name => "Sample Application Host Feature";
 
     public override void Register(IHostApplicationBuilder builder, HostFeatureContext context) {
+        builder.Services.ConfigureOptionsFor<OAuthClientOptions>(
+            configuration: builder.Configuration
+        );
+
         builder.Services.RegisterAutoEndpoints();
     }
 
     public void Use(WebApplication app, HostFeatureContext context) {
-        app.MapScalarProxy();
+        app.MapScalarOAuthProxy();
         app.MapAutoEndpoints();
     }
 }

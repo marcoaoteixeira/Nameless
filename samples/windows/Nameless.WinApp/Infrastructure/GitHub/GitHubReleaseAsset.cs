@@ -20,4 +20,5 @@ namespace Nameless.WinApp.Infrastructure.GitHub;
 public sealed record GitHubReleaseAsset(
     [property: JsonPropertyName("name")] string Name,
     [property: JsonPropertyName("size")] long Size,
-    [property: JsonPropertyName("browser_download_url")] Uri DownloadUrl);
+    [property: JsonPropertyName("browser_download_url")] Uri DownloadUrl
+);

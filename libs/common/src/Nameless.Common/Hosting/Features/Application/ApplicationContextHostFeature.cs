@@ -1,6 +1,7 @@
 ﻿using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Nameless.Application;
+using Nameless.Configuration;
 
 namespace Nameless.Hosting.Features.Application;
 
@@ -10,10 +11,9 @@ namespace Nameless.Hosting.Features.Application;
 public class ApplicationContextHostFeature : HostFeature {
     /// <inheritdoc/>
     public override void Register(IHostApplicationBuilder builder, HostFeatureContext context) {
-        builder.Services.RegisterOptionsWithValidation<
-            ApplicationContextOptions,
-            ApplicationContextOptionsValidator
-        >(builder.Configuration);
+        builder.Services.RegisterConfigurationOptions<ApplicationContextOptions, ApplicationContextOptionsValidator>(
+            builder.Configuration
+        );
 
         builder.Services.TryAddSingleton<IApplicationContext, ApplicationContext>();
     }

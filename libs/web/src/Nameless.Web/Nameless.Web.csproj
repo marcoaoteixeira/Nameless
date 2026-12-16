@@ -57,5 +57,8 @@
 		<None Include="Nameless.Web.targets" Pack="true" PackagePath="build/" />
 		<None Include="Nameless.Web.targets" Pack="true" PackagePath="buildTransitive/" />
 	</ItemGroup>
+	<ItemGroup>
+	  <Folder Include="Localization\" />
+	</ItemGroup>
 
 </Project>

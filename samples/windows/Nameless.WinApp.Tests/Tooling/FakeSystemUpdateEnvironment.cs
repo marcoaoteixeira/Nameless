@@ -1,4 +1,4 @@
-using Nameless.WinApp.Infrastructure;
+using Nameless.WinApp.Infrastructure.Update;
 
 namespace Nameless.WinApp.Tests.Tooling;
 

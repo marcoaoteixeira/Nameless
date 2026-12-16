@@ -5,8 +5,13 @@ namespace Nameless.Web.DataProtection;
 /// <summary>
 ///     Data protection configuration options.
 /// </summary>
-[ConfigurationSectionKey("DataProtection")]
+[ConfigurationOptions(SectionKey)]
 public sealed record AppDataProtectionOptions {
+    /// <summary>
+    ///     The section key for this option.
+    /// </summary>
+    public const string SectionKey = "DataProtection";
+
     /// <summary>
     ///     Whether it should use the file system.
     /// </summary>

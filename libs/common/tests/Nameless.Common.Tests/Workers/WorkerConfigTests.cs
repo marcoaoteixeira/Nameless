@@ -1,6 +1,8 @@
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using Nameless.Configuration;
 
 namespace Nameless.Workers;
@@ -27,6 +29,26 @@ public class WorkerConfigTests {
         Assert.False(options.IsDisabled);
     }
 
+    // ─── PeriodicWorkerOptionsValidator ──────────────────────────────────────
+
+    [Theory]
+    [InlineData(false, "00:00:00", true)]
+    [InlineData(false, "-00:00:01", true)]
+    [InlineData(true, "00:00:01", true)]
+    [InlineData(true, "00:00:00", false)]
+    [InlineData(true, "-00:00:01", false)]
+    public void Validator_ChecksIntervalOnlyWhenEnabled(bool isEnabled, string interval, bool expectedSucceeded) {
+        // arrange
+        var sut = new PeriodicWorkerOptionsValidator();
+        var options = new PeriodicWorkerOptions { IsEnabled = isEnabled, Interval = TimeSpan.Parse(interval) };
+
+        // act
+        var result = sut.Validate(name: null, options);
+
+        // assert
+        Assert.Equal(expectedSucceeded, result.Succeeded);
+    }
+
     // ─── Disabled worker does not call DoWorkAsync ────────────────────────────
 
     [Fact]
@@ -36,7 +58,7 @@ public class WorkerConfigTests {
         var workCalled = false;
 
         var worker = new ControllablePeriodicWorker(
-            CreateConfiguration(isEnabled: false),
+            CreateOptionsMonitor(nameof(ControllablePeriodicWorker), isEnabled: false),
             NullLogger<PeriodicWorker>.Instance,
             _ => {
                 workCalled = true;
@@ -58,42 +80,43 @@ public class WorkerConfigTests {
     // ─── Missing configuration entry ─────────────────────────────────────────
 
     [Fact]
-    public async Task StartAsync_WithMissingConfigEntry_BackgroundTaskFaultsWithMissingConfigurationException() {
+    public async Task StartAsync_WithMissingConfigEntry_WorkerIsDisabledAndDoWorkAsyncNeverCalled() {
         // arrange
         var ct = TestContext.Current.CancellationToken;
-        var configuration = new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?>())
-            .Build();
+        var workCalled = false;
 
-        var worker = new SimplePeriodicWorker(
-            configuration,
-            NullLogger<PeriodicWorker>.Instance
+        // only another worker is configured, so this worker's entry is missing
+        // and it falls back to the default options (disabled).
+        var worker = new ControllablePeriodicWorker(
+            CreateOptionsMonitor("AnotherWorker", isEnabled: true),
+            NullLogger<PeriodicWorker>.Instance,
+            _ => {
+                workCalled = true;
+                return Task.CompletedTask;
+            }
         );
 
         // act
         await worker.StartAsync(ct);
-
-        // give background task time to fault
         await Task.Delay(200, ct);
 
-        // assert: the background ExecuteTask is faulted with MissingConfigurationException
+        // assert
         Assert.NotNull(worker.ExecuteTask);
-        Assert.True(worker.ExecuteTask.IsFaulted);
-        Assert.IsType<MissingConfigurationException>(
-            worker.ExecuteTask.Exception!.InnerExceptions[0]
-        );
+        Assert.True(worker.ExecuteTask.IsCompletedSuccessfully);
+        Assert.False(workCalled);
 
+        await worker.StopAsync(ct);
         worker.Dispose();
     }
 
     // ─── Zero interval ───────────────────────────────────────────────────────
 
     [Fact]
-    public async Task StartAsync_WithZeroInterval_BackgroundTaskFaultsWithInvalidOperationException() {
+    public async Task StartAsync_WithZeroInterval_BackgroundTaskFaultsWithOptionsValidationException() {
         // arrange
         var ct = TestContext.Current.CancellationToken;
         var worker = new SimplePeriodicWorker(
-            CreateConfiguration(isEnabled: true, interval: "00:00:00"),
+            CreateOptionsMonitor(nameof(SimplePeriodicWorker), isEnabled: true, interval: "00:00:00"),
             NullLogger<PeriodicWorker>.Instance
         );
 
@@ -103,10 +126,10 @@ public class WorkerConfigTests {
         // give background task time to fault
         await Task.Delay(200, ct);
 
-        // assert: the background ExecuteTask is faulted with InvalidOperationException
+        // assert: the background ExecuteTask is faulted with OptionsValidationException
         Assert.NotNull(worker.ExecuteTask);
         Assert.True(worker.ExecuteTask.IsFaulted);
-        Assert.IsType<InvalidOperationException>(
+        Assert.IsType<OptionsValidationException>(
             worker.ExecuteTask.Exception!.InnerExceptions[0]
         );
 
@@ -114,28 +137,31 @@ public class WorkerConfigTests {
     }
 
     // ─── helpers ─────────────────────────────────────────────────────────────
+    private static IOptionsMonitor<PeriodicWorkerOptions> CreateOptionsMonitor(string workerName, bool isEnabled = true, string interval = "00:00:00.050") {
+        var configuration = new ConfigurationBuilder()
+                            .AddInMemoryCollection(new Dictionary<string, string?> {
+                                [$"{PeriodicWorkerOptions.SectionKey}:{workerName}:{nameof(PeriodicWorkerOptions.IsEnabled)}"] = isEnabled.ToString(),
+                                [$"{PeriodicWorkerOptions.SectionKey}:{workerName}:{nameof(PeriodicWorkerOptions.Interval)}"] = interval,
+                            })
+                            .Build();
 
-    private static IConfiguration CreateConfiguration(
-        bool isEnabled = true,
-        string interval = "00:00:00.050") {
-        return new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?> {
-                ["PeriodicWorkers:IsEnabled"] = isEnabled.ToString(),
-                ["PeriodicWorkers:Interval"] = interval,
-            })
-            .Build();
+        var provider = new ServiceCollection()
+                       .RegisterConfigurationOptions<PeriodicWorkerOptions, PeriodicWorkerOptionsValidator>(configuration, validateOnStart: false)
+                       .BuildServiceProvider();
+
+        return provider.GetRequiredService<IOptionsMonitor<PeriodicWorkerOptions>>();
     }
 
     // ─── test doubles ─────────────────────────────────────────────────────────
 
-    public sealed class SimplePeriodicWorker(IConfiguration configuration, ILogger<PeriodicWorker> logger) : PeriodicWorker(configuration, logger) {
+    public sealed class SimplePeriodicWorker(IOptionsMonitor<PeriodicWorkerOptions> monitor, ILogger<PeriodicWorker> logger) : PeriodicWorker(monitor, logger) {
         public override string Name => nameof(SimplePeriodicWorker);
         public override Task DoWorkAsync(CancellationToken ct) {
             return Task.Delay(Timeout.Infinite, ct);
         }
     }
 
-    public sealed class ControllablePeriodicWorker(IConfiguration configuration, ILogger<PeriodicWorker> logger, Func<CancellationToken, Task> work) : PeriodicWorker(configuration, logger) {
+    public sealed class ControllablePeriodicWorker(IOptionsMonitor<PeriodicWorkerOptions> monitor, ILogger<PeriodicWorker> logger, Func<CancellationToken, Task> work) : PeriodicWorker(monitor, logger) {
         public override string Name => nameof(ControllablePeriodicWorker);
         public override Task DoWorkAsync(CancellationToken ct) {
             return work(ct);

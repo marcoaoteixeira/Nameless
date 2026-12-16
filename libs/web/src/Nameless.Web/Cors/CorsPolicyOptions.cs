@@ -5,8 +5,13 @@ namespace Nameless.Web.Cors;
 /// <summary>
 ///     Represents a CORS policy.
 /// </summary>
-[ConfigurationSectionKey("CorsPolicies")]
+[ConfigurationOptions(SectionKey, UseChildren = true)]
 public record CorsPolicyOptions {
+    /// <summary>
+    ///     The section key for this option.
+    /// </summary>
+    public const string SectionKey = "CorsPolicies";
+
     /// <summary>
     ///     Gets or sets the CORS policy headers.
     /// </summary>

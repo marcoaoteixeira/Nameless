@@ -22,7 +22,7 @@ namespace Nameless.WinApp.Features.PerformApplicationRestore;
 /// <summary>
 ///     Default handler for <see cref="PerformApplicationRestoreRequest"/>.
 /// </summary>
-public class PerformApplicationRestoreRequestHandler : IRequestHandler<PerformApplicationRestoreRequest, RestoreOutcome> {
+public partial class PerformApplicationRestoreRequestHandler : IRequestHandler<PerformApplicationRestoreRequest, RestoreOutcome> {
     // One recognized artifact that was actually swapped into place during
     // this run. BackupPath is null when the destination did not exist
     // before the swap (nothing to rename away) — rollback for that case is
@@ -33,30 +33,21 @@ public class PerformApplicationRestoreRequestHandler : IRequestHandler<PerformAp
     // archive actually contains.
     private readonly record struct ValidatedArchiveContents(bool ConfigPresent, bool DatabasePresent, bool LucenePresent);
 
-    private readonly IFileManager _fileManager;
     private readonly AppDbContext _dbContext;
-    private readonly IIndexProvider _indexProvider;
-    private readonly IOptions<LuceneOptions> _luceneOptions;
     private readonly IAppConfigurationManager _appConfigurationManager;
     private readonly IEventPublisher _eventPublisher;
+    private readonly IFileManager _fileManager;
+    private readonly IIndexProvider _indexProvider;
     private readonly ITranslator<PerformApplicationRestoreRequestHandler> _translator;
+    private readonly IOptions<LuceneOptions> _luceneOptions;
     private readonly ILogger<PerformApplicationRestoreRequestHandler> _logger;
 
     /// <summary>
     ///     Initializes a new instance of
     ///     <see cref="PerformApplicationRestoreRequestHandler"/> class.
     /// </summary>
-    /// <param name="fileManager">
-    ///     The application file manager.
-    /// </param>
     /// <param name="dbContext">
     ///     The application database context.
-    /// </param>
-    /// <param name="indexProvider">
-    ///     The Lucene index provider.
-    /// </param>
-    /// <param name="luceneOptions">
-    ///     The Lucene options.
     /// </param>
     /// <param name="appConfigurationManager">
     ///     The application configuration manager.
@@ -64,21 +55,31 @@ public class PerformApplicationRestoreRequestHandler : IRequestHandler<PerformAp
     /// <param name="eventPublisher">
     ///     The event publisher.
     /// </param>
+    /// <param name="fileManager">
+    ///     The application file manager.
+    /// </param>
+    /// <param name="indexProvider">
+    ///     The Lucene index provider.
+    /// </param>
     /// <param name="translator">
     ///     The translator.
+    /// </param>
+    /// <param name="luceneOptions">
+    ///     The Lucene options.
     /// </param>
     /// <param name="logger">
     ///     The logger.
     /// </param>
     public PerformApplicationRestoreRequestHandler(
-        IFileManager fileManager,
         AppDbContext dbContext,
-        IIndexProvider indexProvider,
-        IOptions<LuceneOptions> luceneOptions,
         IAppConfigurationManager appConfigurationManager,
         IEventPublisher eventPublisher,
+        IFileManager fileManager,
+        IIndexProvider indexProvider,
         ITranslator<PerformApplicationRestoreRequestHandler> translator,
-        ILogger<PerformApplicationRestoreRequestHandler> logger) {
+        IOptions<LuceneOptions> luceneOptions,
+        ILogger<PerformApplicationRestoreRequestHandler> logger
+    ) {
         _fileManager = Throws.When.Null(fileManager);
         _dbContext = Throws.When.Null(dbContext);
         _indexProvider = Throws.When.Null(indexProvider);
@@ -96,61 +97,79 @@ public class PerformApplicationRestoreRequestHandler : IRequestHandler<PerformAp
         var timestamp = DateTimeOffset.UtcNow;
         var swaps = new List<ArtifactSwap>();
 
-        // Resolved up front (cheap — this does not touch disk) so the
-        // `finally` below can always find and clean it up, even if
-        // extraction itself fails partway through (truncated zip, zip-slip
-        // IOException, cancellation).
+        // Resolved up front (cheap — this does not touch disk) so the `finally` below
+        // can always find and clean it up, even if extraction itself fails partway
+        // through (truncated zip, zip-slip IOException, cancellation).
         var extractedDirectory = _fileManager.GetTemporaryDirectory(timestamp);
 
-        // Once true, nothing below can turn into a rollback: the restored
-        // artifacts (and the in-memory configuration, reloaded right before
-        // this flips) are the new source of truth. See the catch filters
-        // below and the guarded tail that follows the commit.
+        // Once true, nothing below can turn into a rollback: the restored artifacts
+        // (and the in-memory configuration, reloaded right before this flips) are the
+        // new source of truth. See the catch filters below and the guarded tail that
+        // follows the commit.
         var committed = false;
 
         try {
-            await PublishProgressAsync("Starting");
+            await PublishInformationAsync("Starting");
 
-            await RunStepAsync("ClosingDatabaseConnection", () => _dbContext.Database.CloseConnectionAsync());
+            await RunStepAsync(
+                stepName: "ClosingDatabaseConnection",
+                action: () => _dbContext.Database.CloseConnectionAsync()
+            );
 
-            await RunStepAsync("ClosingLuceneIndex", () => {
-                _indexProvider.CloseAll();
+            await RunStepAsync(
+                stepName: "ClosingLuceneIndex",
+                action: () => {
+                    _indexProvider.CloseAll();
+                    return Task.CompletedTask;
+                });
 
-                return Task.CompletedTask;
-            });
-
-            await RunStepAsync("ExtractingArchive",
-                () => ExtractArchiveAsync(request.SourceZipFilePath, extractedDirectory, cancellationToken));
+            await RunStepAsync(
+                stepName: "ExtractingArchive",
+                action: () => ExtractArchiveAsync(
+                    request.SourceZipFilePath,
+                    extractedDirectory,
+                    cancellationToken
+                )
+            );
 
             var validated = default(ValidatedArchiveContents);
 
-            await RunStepAsync("ValidatingArchive", async () => {
-                validated = await ValidateExtractedArchiveAsync(extractedDirectory, cancellationToken);
-            });
+            await RunStepAsync(
+                stepName: "ValidatingArchive",
+                action: async () => validated = await ValidateExtractedArchiveAsync(
+                    extractedDirectory,
+                    cancellationToken
+                )
+            );
 
-            // Only swap the artifacts the (now validated) archive actually
-            // contains — a backup missing e.g. the Lucene index (nothing to
-            // back up yet at the time) must not wipe out the live one.
-            await RunStepAsync("RestoringArtifacts",
-                () => RestoreValidatedArtifactsAsync(validated, extractedDirectory, timestamp, swaps));
+            // Only swap the artifacts the (now validated) archive actually contains — a
+            // backup missing e.g. the Lucene index (nothing to back up yet at the time)
+            // must not wipe out the live one.
+            await RunStepAsync(
+                stepName: "RestoringArtifacts",
+                action: () => RestoreValidatedArtifactsAsync(
+                    validated,
+                    extractedDirectory,
+                    timestamp,
+                    swaps
+                )
+            );
 
-            // The in-memory configuration dictionary would otherwise still
-            // hold the pre-restore values; without this, the next
-            // SaveChangesAsync (e.g. the one the host runs on application
-            // shutdown) clobbers the just-restored app.config. This is the
-            // last action that is allowed to roll the restore back: if it
-            // throws, the `.bak-*` backups still exist and the catch blocks
-            // below undo the swap fully, with disk and memory left on the
-            // original values.
+            // The in-memory configuration dictionary would otherwise still hold the
+            // pre-restore values; without this, the next SaveChangesAsync (e.g. the one
+            // the host runs on application shutdown) clobbers the just-restored app.config.
+            // This is the last action that is allowed to roll the restore back: if it
+            // throws, the `.bak-*` backups still exist and the catch blocks below undo the
+            // swap fully, with disk and memory left on the original values.
             if (validated.ConfigPresent) {
                 _appConfigurationManager.Reload();
             }
 
-            // Commit point: once set, a late failure must never delete the
-            // restored artifacts or report RolledBack for a restore that
-            // already succeeded. Everything from here on runs in its own
-            // best-effort guard (CompleteCommittedRestoreAsync) and the
-            // catch blocks below are filtered out by `when (!committed)`.
+            // Commit point: once set, a late failure must never delete the restored
+            // artifacts or report RolledBack for a restore that already succeeded.
+            // Everything from here on runs in its own best-effort guard
+            // (CompleteCommittedRestoreAsync) and the catch blocks below are filtered out
+            // by `when (!committed)`.
             committed = true;
 
             await CompleteCommittedRestoreAsync(swaps);
@@ -185,36 +204,24 @@ public class PerformApplicationRestoreRequestHandler : IRequestHandler<PerformAp
         }
     }
 
-    // Runs everything that happens after the commit point. Every step is
-    // wrapped in its own best-effort guard: a failure here is cosmetic (the
-    // restore already succeeded) and must never escape as an exception or
-    // be mistaken for a reason to roll back.
+    // Runs everything that happens after the commit point. Every step is wrapped in
+    // its own best-effort guard: a failure here is cosmetic (the restore already
+    // succeeded) and must never escape as an exception or be mistaken for a reason
+    // to roll back.
     private async Task CompleteCommittedRestoreAsync(List<ArtifactSwap> swaps) {
-        try {
-            // Everything swapped successfully: the rollback point is no
-            // longer needed.
-            await DeleteBackupSiblingsAsync(swaps);
-        }
-        catch (Exception ex) {
-            _logger.LogWarning($"Post-commit backup-sibling cleanup failed: {ex.Message}", ex);
-        }
+        // Everything swapped successfully: the rollback point is no longer needed.
+        try { await DeleteBackupSiblingsAsync(swaps); }
+        catch (Exception ex) { DeleteBackupSiblingsWarning(ex.Message, ex); }
 
-        try {
-            await PublishProgressAsync("Success");
-        }
-        catch (Exception ex) {
-            _logger.LogWarning($"Post-commit success notification failed: {ex.Message}", ex);
-        }
+        await PublishInformationAsync("Success");
     }
 
     private async Task RunStepAsync(string stepName, Func<Task> action) {
-        await PublishProgressAsync(stepName);
+        await PublishInformationAsync(stepName);
 
-        try {
-            await action();
-        }
+        try { await action(); }
         catch (Exception ex) when (ex is not OperationCanceledException) {
-            await PublishStepFailureAsync(stepName, ex);
+            await PublishFailureAsync(stepName, ex);
 
             throw;
         }
@@ -247,7 +254,6 @@ public class PerformApplicationRestoreRequestHandler : IRequestHandler<PerformAp
         }
 
         if (configPresent) { ValidateConfigurationFile(configPath); }
-
         if (databasePresent) { await ValidateSqliteDatabaseAsync(databasePath, cancellationToken); }
 
         return new ValidatedArchiveContents(configPresent, databasePresent, lucenePresent);
@@ -260,7 +266,8 @@ public class PerformApplicationRestoreRequestHandler : IRequestHandler<PerformAp
         }
         catch (JsonException ex) {
             throw new InvalidDataException(
-                $"The backup archive's '{Constants.BackupRecovery.AppConfigFileName}' entry is not valid JSON.", ex
+                message: $"The backup archive's '{Constants.BackupRecovery.AppConfigFileName}' entry is not valid JSON.",
+                innerException: ex
             );
         }
     }
@@ -295,8 +302,7 @@ public class PerformApplicationRestoreRequestHandler : IRequestHandler<PerformAp
         }
     }
 
-    private async Task RestoreValidatedArtifactsAsync(
-        ValidatedArchiveContents validated, IDirectory extractedDirectory, DateTimeOffset timestamp, List<ArtifactSwap> swaps) {
+    private async Task RestoreValidatedArtifactsAsync(ValidatedArchiveContents validated, IDirectory extractedDirectory, DateTimeOffset timestamp, List<ArtifactSwap> swaps) {
         if (validated.ConfigPresent) {
             var extractedPath = SysPath.Combine(extractedDirectory.Path, Constants.BackupRecovery.AppConfigFileName);
             var destinationPath = _fileManager.GetFile(Constants.BackupRecovery.AppConfigFileName).Path;
@@ -332,7 +338,9 @@ public class PerformApplicationRestoreRequestHandler : IRequestHandler<PerformAp
         try {
             var destinationDirectoryPath = SysPath.GetDirectoryName(destinationPath);
 
-            if (destinationDirectoryPath is not null) { SysDirectory.CreateDirectory(destinationDirectoryPath); }
+            if (destinationDirectoryPath is not null) {
+                SysDirectory.CreateDirectory(destinationDirectoryPath);
+            }
 
             SysFile.Move(extractedPath, destinationPath);
         }
@@ -342,7 +350,12 @@ public class PerformApplicationRestoreRequestHandler : IRequestHandler<PerformAp
             // whatever else was already swapped. A failure here must not
             // mask the exception driving the rollback (rethrown below) —
             // it is contained to a warning instead.
-            if (backupPath is not null) { await SelfHealAsync(() => SysFile.Move(backupPath, destinationPath), destinationPath); }
+            if (backupPath is not null) {
+                await SelfHealAsync(
+                    moveBackupBack: () => SysFile.Move(backupPath, destinationPath),
+                    destinationPath: destinationPath
+                );
+            }
 
             throw;
         }
@@ -362,12 +375,19 @@ public class PerformApplicationRestoreRequestHandler : IRequestHandler<PerformAp
         try {
             var destinationParentPath = SysPath.GetDirectoryName(destinationPath);
 
-            if (destinationParentPath is not null) { SysDirectory.CreateDirectory(destinationParentPath); }
+            if (destinationParentPath is not null) {
+                SysDirectory.CreateDirectory(destinationParentPath);
+            }
 
             SysDirectory.Move(extractedPath, destinationPath);
         }
         catch {
-            if (backupPath is not null) { await SelfHealAsync(() => SysDirectory.Move(backupPath, destinationPath), destinationPath); }
+            if (backupPath is not null) {
+                await SelfHealAsync(
+                    moveBackupBack: () => SysDirectory.Move(backupPath, destinationPath),
+                    destinationPath
+                );
+            }
 
             throw;
         }
@@ -376,15 +396,12 @@ public class PerformApplicationRestoreRequestHandler : IRequestHandler<PerformAp
     }
 
     private async Task SelfHealAsync(Action moveBackupBack, string destinationPath) {
-        try {
-            moveBackupBack();
-        }
+        try { moveBackupBack(); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
-            // Best-effort: the outer rollback (and the "RolledBack"/
-            // "RolledBack_Cancelled" SnackBar message it publishes) still
-            // runs against the original exception that triggered this
-            // self-heal attempt. The `.bak-*` sibling this leaves behind is
-            // called out explicitly so it is not unaccounted for.
+            // Best-effort: the outer rollback (and the "RolledBack"/"RolledBack_Cancelled"
+            // SnackBar message it publishes) still runs against the original exception
+            // that triggered this self-heal attempt. The `.bak-*` sibling this leaves
+            // behind is called out explicitly so it is not unaccounted for.
             await _eventPublisher.PublishAsync<BackupRecoveryProgressNotificationEvent>(evt => {
                 evt.Type = NotificationType.Warning;
                 evt.Message = _translator["HandleAsync_SelfHeal_Failure", destinationPath, ex.Message];
@@ -427,7 +444,7 @@ public class PerformApplicationRestoreRequestHandler : IRequestHandler<PerformAp
                 // Best-effort: the user is told (via the SnackBar failure
                 // message published right after this call) to check the
                 // application folder manually if this happens.
-                await PublishStepFailureAsync("RollingBack", ex);
+                await PublishFailureAsync("RollingBack", ex);
             }
         }
     }
@@ -471,9 +488,9 @@ public class PerformApplicationRestoreRequestHandler : IRequestHandler<PerformAp
         catch (UnauthorizedAccessException) { /* best effort */ }
     }
 
-    private Task PublishProgressAsync(string suffix) {
-        return _eventPublisher.PublishAsync<BackupRecoveryProgressNotificationEvent>(
-            evt => evt.Message = _translator[$"HandleAsync_{suffix}"]
+    private Task PublishInformationAsync(string suffix) {
+        return _eventPublisher.InformationAsync<BackupRecoveryProgressNotificationEvent>(
+            message: _translator[$"HandleAsync_{suffix}"]
         );
     }
 
@@ -482,10 +499,15 @@ public class PerformApplicationRestoreRequestHandler : IRequestHandler<PerformAp
     // notification is the single "RolledBack"/"RolledBack_Cancelled"
     // message published once rollback finishes — a step-level Failure here
     // would double-count it.
-    private Task PublishStepFailureAsync(string suffix, Exception exception) {
-        return _eventPublisher.PublishAsync<BackupRecoveryProgressNotificationEvent>(evt => {
-            evt.Type = NotificationType.Warning;
-            evt.Message = _translator[$"HandleAsync_{suffix}_Failure", exception.Message];
-        });
+    private Task PublishFailureAsync(string suffix, Exception exception) {
+        return _eventPublisher.WarningAsync<BackupRecoveryProgressNotificationEvent>(
+            message: _translator[$"HandleAsync_{suffix}_Failure", exception.Message]
+        );
     }
+
+    [LoggerMessage(
+        level: LogLevel.Error,
+        message: "Post-commit backup-sibling cleanup failed: {Error}"
+    )]
+    private partial void DeleteBackupSiblingsWarning(string error, Exception ex);
 }

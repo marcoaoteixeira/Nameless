@@ -5,7 +5,7 @@ public class ConfigurationExceptionsTests {
     [Fact]
     public void WhenInitialize_ConfigurationBindingException_MentionsPathAndType() {
         // act
-        var sut = new ConfigurationBindingException("Some:Path", typeof(string));
+        var sut = new ConfigurationSectionBindingException("Some:Path", typeof(string));
 
         // assert
         Assert.Multiple(

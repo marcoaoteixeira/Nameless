@@ -26,4 +26,5 @@ public sealed record GitHubRelease(
     [property: JsonPropertyName("draft")] bool Draft,
     [property: JsonPropertyName("prerelease")] bool Prerelease,
     [property: JsonPropertyName("html_url")] Uri? HtmlUrl,
-    [property: JsonPropertyName("assets")] IReadOnlyList<GitHubReleaseAsset> Assets);
+    [property: JsonPropertyName("assets")] IReadOnlyList<GitHubReleaseAsset> Assets
+);

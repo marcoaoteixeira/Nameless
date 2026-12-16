@@ -5,10 +5,15 @@ namespace Nameless.Auth.OAuth;
 /// <summary>
 ///     Stable configuration of the OAuth client. Anything that varies between
 ///     requests (grant, scope, code, ...) goes in
-///     <see cref="OAuthTokenRequest"/>.
+///     <see cref="OAuthTokenRequest"/> variants.
 /// </summary>
-[ConfigurationSectionKey("OAuth:Client")]
+[ConfigurationOptions(SectionKey)]
 public sealed class OAuthClientOptions {
+    /// <summary>
+    ///     The section key for this option.
+    /// </summary>
+    public const string SectionKey = "OAuth:Client";
+
     /// <summary>
     ///     URL of the Token Endpoint. Must be HTTPS, except for loopback addresses.
     /// </summary>

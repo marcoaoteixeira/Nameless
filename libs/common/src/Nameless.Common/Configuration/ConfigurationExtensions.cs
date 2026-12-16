@@ -13,67 +13,16 @@ public static class ConfigurationExtensions {
         /// </summary>
         /// <typeparam name="T">
         ///     The type whose section key is resolved through
-        ///     <see cref="ConfigurationSectionKeyAttribute"/>.
+        ///     <see cref="ConfigurationOptionsAttribute"/>.
         /// </typeparam>
         /// <returns>
         ///     The <see cref="IConfigurationSection"/> whose matches the section key
-        ///     from <see cref="ConfigurationSectionKeyAttribute"/> or the type name.
+        ///     from <see cref="ConfigurationOptionsAttribute"/> or the type name.
         ///     The returned section is never <see langword="null"/>, but it may not
         ///     exist; use <c>Exists()</c> to check.
         /// </returns>
         public IConfigurationSection GetSectionFor<T>() {
-            return self.GetSection(
-                ConfigurationSectionKeyAttribute.GetSectionKey<T>()
-            );
-        }
-
-        /// <summary>
-        ///     Tries to get an instance of <typeparamref name="T"/> from the current
-        ///     configuration section. If unable to bind, then throws
-        ///     <see cref="ConfigurationBindingException"/>.
-        /// </summary>
-        /// <typeparam name="T">
-        ///     Type to bind.
-        /// </typeparam>
-        /// <returns>
-        ///     An instance of <typeparamref name="T"/> that reflects the configuration
-        ///     section.
-        /// </returns>
-        /// <exception cref="MissingConfigurationException">
-        ///     If section does not exist.
-        /// </exception>
-        /// <exception cref="ConfigurationBindingException">
-        ///     If not able to bind configuration section to <typeparamref name="T"/>
-        /// </exception>
-        public T GetOrThrow<T>() where T : class {
-            if (self is IConfigurationSection section && !section.Exists()) {
-                throw new MissingConfigurationException(section.Path);
-            }
-
-            return self.Get<T>() ?? throw new ConfigurationBindingException(
-                path: ((IConfigurationSection)self).Path,
-                bindingType: typeof(T)
-            );
-        }
-
-        /// <summary>
-        ///     Gets an instance of <typeparamref name="T"/> from the current
-        ///     configuration section. If unable to bind, then creates a new instance
-        ///     and uses the <paramref name="configure"/> delegate, if provided.
-        /// </summary>
-        /// <typeparam name="T">
-        ///     Type to bind.
-        /// </typeparam>
-        /// <returns>
-        ///     An instance of <typeparamref name="T"/> that reflects the configuration
-        ///     section.
-        /// </returns>
-        public T GetOrCreate<T>(Action<T>? configure = null) where T : class, new() {
-            var instance = self.Get<T>() ?? new T();
-
-            configure?.Invoke(instance);
-
-            return instance;
+            return self.GetMetadata(typeof(T)).Section;
         }
 
         /// <summary>
@@ -86,17 +35,36 @@ public static class ConfigurationExtensions {
         /// <returns>
         ///     A dictionary containing all options and section names.
         /// </returns>
-        /// <exception cref="ConfigurationBindingException">
+        /// <exception cref="ConfigurationSectionBindingException">
         ///     If it was not able to convert the section into an instance of
         ///     <typeparamref name="T"/>
         /// </exception>
-        public Dictionary<string, T> GetAll<T>() where T : class {
-            return self.GetSectionFor<T>()
-                       .GetChildren()
-                       .ToDictionary(
-                           section => section.Key,
-                           section => section.GetOrThrow<T>()
-                       );
+        public Dictionary<string, T> GetChildrenFor<T>() where T : class {
+            var metadata = self.GetMetadata(typeof(T));
+
+            if (!metadata.Attribute.UseChildren) {
+                throw new InvalidOperationException(
+                    "The current type does not enable configuration section children binding."
+                );
+            }
+
+            return metadata.Section
+                           .GetChildren()
+                           .ToDictionary(
+                               section => section.Key,
+                               section => section.GetOrThrow<T>()
+                           );
+        }
+
+        private (ConfigurationOptionsAttribute Attribute, IConfigurationSection Section) GetMetadata(Type type) {
+            var attr = ConfigurationOptionsAttribute.GetFrom(type);
+            var section = self.GetSection(attr.SectionKey);
+
+            if (attr.IsRequired && !section.Exists()) {
+                throw new MissingConfigurationSectionException(attr.SectionKey);
+            }
+
+            return (attr, section);
         }
     }
 }

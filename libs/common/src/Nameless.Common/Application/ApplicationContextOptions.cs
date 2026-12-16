@@ -1,31 +1,34 @@
 ﻿using Nameless.Configuration;
-using Nameless.Diagnostics.CodeAnalysis;
 
 namespace Nameless.Application;
 
 /// <summary>
 ///     Application context options.
 /// </summary>
-[ExcludeFromCodeCoverage(Justification = CodeCoverage.Justifications.PocoStructure)]
-[ConfigurationSectionKey("ApplicationContext")]
-public record ApplicationContextOptions {
+[ConfigurationOptions(SectionKey)]
+public sealed class ApplicationContextOptions {
+    /// <summary>
+    ///     The section key for this option.
+    /// </summary>
+    public const string SectionKey = "ApplicationContext";
+
     /// <summary>
     ///     Gets or sets the name of the current environment.
     /// </summary>
-    public string EnvironmentName { get; init; } = string.Empty;
+    public string EnvironmentName { get; set; } = string.Empty;
 
     /// <summary>
     ///     Gets or sets the name of the application.
     /// </summary>
-    public string ApplicationName { get; init; } = AppDomain.CurrentDomain.FriendlyName;
+    public string ApplicationName { get; set; } = AppDomain.CurrentDomain.FriendlyName;
 
     /// <summary>
     ///     Gets or sets where the application should store its data.
     /// </summary>
-    public ApplicationDataLocation ApplicationDataLocation { get; init; }
+    public ApplicationDataLocation ApplicationDataLocation { get; set; }
 
     /// <summary>
     ///     Gets or sets the version of the application.
     /// </summary>
-    public string? Version { get; init; }
+    public string? Version { get; set; }
 }

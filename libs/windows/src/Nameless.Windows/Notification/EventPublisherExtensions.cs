@@ -51,7 +51,7 @@ public static class EventPublisherExtensions {
         ///     execution.
         /// </returns>
         public Task InformationAsync<TNotificationEvent>(string message, string? title = null, object? metadata = null) where TNotificationEvent : NotificationEvent, new() {
-            return self.InnerPublishByTypeAsync<TNotificationEvent>(NotificationType.Information, message, title, metadata);
+            return self.InnerPublishAsync<TNotificationEvent>(NotificationType.Information, message, title, metadata);
         }
 
         /// <summary>
@@ -74,7 +74,7 @@ public static class EventPublisherExtensions {
         ///     execution.
         /// </returns>
         public Task SuccessAsync<TNotificationEvent>(string message, string? title = null, object? metadata = null) where TNotificationEvent : NotificationEvent, new() {
-            return self.InnerPublishByTypeAsync<TNotificationEvent>(NotificationType.Success, message, title, metadata);
+            return self.InnerPublishAsync<TNotificationEvent>(NotificationType.Success, message, title, metadata);
         }
 
         /// <summary>
@@ -97,7 +97,7 @@ public static class EventPublisherExtensions {
         ///     execution.
         /// </returns>
         public Task WarningAsync<TNotificationEvent>(string message, string? title = null, object? metadata = null) where TNotificationEvent : NotificationEvent, new() {
-            return self.InnerPublishByTypeAsync<TNotificationEvent>(NotificationType.Warning, message, title, metadata);
+            return self.InnerPublishAsync<TNotificationEvent>(NotificationType.Warning, message, title, metadata);
         }
 
         /// <summary>
@@ -120,10 +120,10 @@ public static class EventPublisherExtensions {
         ///     execution.
         /// </returns>
         public Task FailureAsync<TNotificationEvent>(string message, string? title = null, object? metadata = null) where TNotificationEvent : NotificationEvent, new() {
-            return self.InnerPublishByTypeAsync<TNotificationEvent>(NotificationType.Failure, message, title, metadata);
+            return self.InnerPublishAsync<TNotificationEvent>(NotificationType.Failure, message, title, metadata);
         }
 
-        private Task InnerPublishByTypeAsync<TNotificationEvent>(NotificationType type, string message, string? title = null, object? metadata = null) where TNotificationEvent : NotificationEvent, new() {
+        private Task InnerPublishAsync<TNotificationEvent>(NotificationType type, string message, string? title = null, object? metadata = null) where TNotificationEvent : NotificationEvent, new() {
             return self.PublishAsync<TNotificationEvent>(evt => {
                 evt.Type = type;
                 evt.Title = string.IsNullOrWhiteSpace(title) ? typeof(TNotificationEvent).GetPrettyName() : title;

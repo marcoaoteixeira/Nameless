@@ -12,11 +12,21 @@ namespace Nameless.Web.Hosting.Features.ExceptionHandling;
 ///     Registers the error handling services and uses the exception handler middleware.
 /// </summary>
 public class ExceptionHandlingWebHostFeature : HostFeature<ExceptionHandlingWebHostFeatureOptions>, IWebHostFeature {
+    private readonly Lazy<ExceptionHandlingWebHostFeatureOptions> _opts;
+
+    internal ExceptionHandlingWebHostFeatureOptions Opts => _opts.Value;
+
+    /// <summary>
+    ///     Initializes a new instance of
+    ///     <see cref="ExceptionHandlingWebHostFeature"/> class.
+    /// </summary>
+    public ExceptionHandlingWebHostFeature() {
+        _opts = new Lazy<ExceptionHandlingWebHostFeatureOptions>(GetOpts);
+    }
+
     /// <inheritdoc />
     public override void Register(IHostApplicationBuilder builder, HostFeatureContext context) {
-        var options = ActionHelper.FromDelegate(ConfigureFeature);
-        
-        builder.Services.TryAdd(options.ExceptionHandlers.Select(
+        builder.Services.TryAdd(Opts.ExceptionHandlers.Select(
             implementation => ServiceDescriptor.Singleton(
                 typeof(IExceptionHandler),
                 implementation
@@ -26,10 +36,12 @@ public class ExceptionHandlingWebHostFeature : HostFeature<ExceptionHandlingWebH
 
     /// <inheritdoc />
     public void Use(WebApplication app, HostFeatureContext context) {
-        var options = ActionHelper.FromDelegate(ConfigureFeature);
-
         app.UseExceptionHandler(
-            ActionHelper.FromDelegate(options.ConfigureExceptionHandlerOptions)
+            ActionHelper.FromDelegate(Opts.ConfigureExceptionHandlerOptions)
         );
+    }
+
+    private ExceptionHandlingWebHostFeatureOptions GetOpts() {
+        return ActionHelper.FromDelegate(ConfigureFeature);
     }
 }

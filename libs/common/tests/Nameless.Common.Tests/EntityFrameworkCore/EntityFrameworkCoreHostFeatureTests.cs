@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
+using Nameless.EntityFrameworkCore.Seeder;
 using Nameless.Hosting;
 using Nameless.Hosting.Features.EntityFrameworkCore;
 using Nameless.Testing.Tools.Mockers.Hosting;
@@ -27,10 +28,13 @@ public class EntityFrameworkCoreHostFeatureTests {
     }
     
     private static IServiceCollection CreateEntityFrameworkCoreHostFeature(Action<EntityFrameworkCoreHostFeatureOptions>? configure = null) {
+        var configuration = new ConfigurationManager();
         var hostApplicationBuilder = new HostApplicationBuilderMocker().WithServices(services =>
-            services.AddLogging()
-                    .AddSingleton<IConfiguration>(new ConfigurationBuilder().Build())
-        ).Build();
+                                                                           services.AddLogging()
+                                                                                   .AddSingleton<IConfiguration>(configuration)
+                                                                       )
+                                                                       .WithConfiguration(configuration)
+                                                                       .Build();
 
         var sut = new EntityFrameworkCoreHostFeature<TestDbContext>();
 

@@ -3,6 +3,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
+using Nameless.Configuration;
 using Nameless.Helpers;
 using Nameless.Hosting;
 using Nameless.Web.HealthCheck;
@@ -18,10 +20,9 @@ public class HealthCheckWebHostFeature : HostFeature<HealthCheckWebHostFeatureOp
     public override void Register(IHostApplicationBuilder builder, HostFeatureContext context) {
         var options = ActionHelper.FromDelegate(ConfigureFeature);
 
-        builder.Services.RegisterOptionsWithValidation<
-            HealthCheckOptions,
-            HealthCheckOptionsValidator
-        >(builder.Configuration);
+        builder.Services.RegisterConfigurationOptions<HealthCheckOptions, HealthCheckOptionsValidator>(
+            builder.Configuration
+        );
 
         var healthCheckBuilder = builder.Services.AddHealthChecks();
 
@@ -56,11 +57,11 @@ public class HealthCheckWebHostFeature : HostFeature<HealthCheckWebHostFeatureOp
             .DisableRateLimiting()
             .AllowAnonymous();
 
-        var config = app.Services.GetOptions<HealthCheckOptions>().Value;
+        var opts = app.Services.GetRequiredService<IOptions<HealthCheckOptions>>().Value;
 
         // Liveness: no checks at all, just "process is alive" (cheap, safe)
         healthChecks.MapHealthChecks(
-            pattern: config.LivenessPath,
+            pattern: opts.LivenessPath,
             options: new MS_HealthCheckOptions {
                 Predicate = registration => registration.Tags.Contains(HealthCheckConstants.Tags.Alive),
                 ResponseWriter = JsonReportWriter.WriteAsync
@@ -69,9 +70,9 @@ public class HealthCheckWebHostFeature : HostFeature<HealthCheckWebHostFeatureOp
 
         // Readiness: real dependency checks, tagged
         healthChecks.MapHealthChecks(
-            pattern: config.ReadinessPath,
+            pattern: opts.ReadinessPath,
             options: new MS_HealthCheckOptions {
-                Predicate = registration => registration.Tags.Overlaps(config.ReadinessTags),
+                Predicate = registration => registration.Tags.Overlaps(opts.ReadinessTags),
                 ResponseWriter = JsonReportWriter.WriteAsync
             }
         );
