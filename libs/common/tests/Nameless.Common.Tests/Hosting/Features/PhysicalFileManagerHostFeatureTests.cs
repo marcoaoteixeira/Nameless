@@ -98,17 +98,25 @@ public class PhysicalFileManagerHostFeatureTests {
     }
 
     [Fact]
-    public void Register_WhenDuplicateRootName_ThenThrowsInvalidOperationException() {
-        // assert
+    public void Register_WhenDuplicateRootName_ThenLastRootWins() {
+        // arrange
+        var hostApplicationBuilder = new HostApplicationBuilderMocker().WithServices(new ServiceCollection()).Build();
         var sut = new PhysicalFileManagerHostFeature();
+        const string Key = "key";
+        var root = SysPath.GetTempPath();
 
         // act
-        sut.Configure(opts => opts.WithRootFor("key", AppContext.BaseDirectory)
-                                  .WithRootFor("key", SysPath.GetTempPath()));
+        sut.Configure(opts => opts.WithRootFor(Key, AppContext.BaseDirectory)
+                                  .WithRootFor(Key, root));
+        sut.Register(hostApplicationBuilder, new HostFeatureContext([], NullLogger.Instance));
+
+        using var provider = hostApplicationBuilder.Services.BuildServiceProvider();
+        var fileManager = provider.GetKeyedService<IFileManager>(Key);
 
         // assert
-        Assert.Throws<InvalidOperationException>(
-            () => sut.Register(new HostApplicationBuilderMocker().Build(), new HostFeatureContext([], NullLogger.Instance))
+        Assert.Multiple(
+            () => Assert.NotNull(fileManager),
+            () => Assert.Equal(root, string.Concat(fileManager!.Root, SysPath.DirectorySeparatorChar))
         );
     }
 

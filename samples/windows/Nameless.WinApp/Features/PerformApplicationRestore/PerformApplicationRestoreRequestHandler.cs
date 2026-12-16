@@ -213,7 +213,8 @@ public partial class PerformApplicationRestoreRequestHandler : IRequestHandler<P
         try { await DeleteBackupSiblingsAsync(swaps); }
         catch (Exception ex) { DeleteBackupSiblingsWarning(ex.Message, ex); }
 
-        await PublishInformationAsync("Success");
+        try { await PublishInformationAsync("Success"); }
+        catch (Exception ex) { PublishSuccessWarning(ex.Message, ex); }
     }
 
     private async Task RunStepAsync(string stepName, Func<Task> action) {
@@ -510,4 +511,10 @@ public partial class PerformApplicationRestoreRequestHandler : IRequestHandler<P
         message: "Post-commit backup-sibling cleanup failed: {Error}"
     )]
     private partial void DeleteBackupSiblingsWarning(string error, Exception ex);
+
+    [LoggerMessage(
+        level: LogLevel.Warning,
+        message: "Post-commit success notification failed: {Error}"
+    )]
+    private partial void PublishSuccessWarning(string error, Exception ex);
 }
