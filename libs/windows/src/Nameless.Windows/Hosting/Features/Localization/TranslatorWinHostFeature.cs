@@ -15,7 +15,9 @@ namespace Nameless.Windows.Hosting.Features.Localization;
 public class TranslatorWinHostFeature : HostFeature<TranslatorWinHostFeatureOptions> {
     /// <inheritdoc/>
     public override void Register(IHostApplicationBuilder builder, HostFeatureContext context) {
-        builder.Services.ConfigureOptionsFor<TranslatorOptions>(configuration: builder.Configuration);
+        builder.Services.RegisterConfigurationOptions<TranslatorOptions, TranslatorOptionsValidator>(
+            builder.Configuration
+        );
 
         var options = ActionHelper.FromDelegate(ConfigureFeature)
                                   .WithAssemblies(context.Assemblies);

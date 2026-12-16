@@ -6,7 +6,7 @@ namespace Nameless.Workers;
 /// <summary>
 ///     Worker options.
 /// </summary>
-[ConfigurationSectionKey(SectionKey, UseChildren = true)]
+[ConfigurationOptions(SectionKey, UseChildren = true)]
 public record PeriodicWorkerOptions {
     /// <summary>
     ///     Gets the options configuration section key.
@@ -30,7 +30,7 @@ public record PeriodicWorkerOptions {
 public sealed class PeriodicWorkerOptionsValidator : IValidateOptions<PeriodicWorkerOptions> {
     /// <inheritdoc />
     public ValidateOptionsResult Validate(string? name, PeriodicWorkerOptions options) {
-        if (options.Interval <= TimeSpan.Zero) {
+        if (options.IsEnabled && options.Interval <= TimeSpan.Zero) {
             return ValidateOptionsResult.Fail(
                 $"When the worker is enabled, {nameof(options.Interval)} must be greater than {TimeSpan.Zero}"
             );

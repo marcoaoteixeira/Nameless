@@ -1,5 +1,8 @@
 ﻿using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
+using Nameless.Configuration;
 using Nameless.Hosting;
 using Nameless.Web.Traceability;
 
@@ -11,7 +14,7 @@ namespace Nameless.Web.Hosting.Features.Traceability;
 public class TraceabilityWebHostFeature : HostFeature, IWebHostFeature {
     /// <inheritdoc />
     public override void Register(IHostApplicationBuilder builder, HostFeatureContext context) {
-        builder.Services.ConfigureOptionsFor<HttpRequestCorrelationOptions, HttpRequestCorrelationOptionsValidator>(
+        builder.Services.RegisterConfigurationOptions<HttpRequestCorrelationOptions, HttpRequestCorrelationOptionsValidator>(
             builder.Configuration
         );
     }
@@ -19,7 +22,7 @@ public class TraceabilityWebHostFeature : HostFeature, IWebHostFeature {
     /// <inheritdoc />
     public void Use(WebApplication app, HostFeatureContext context) {
         app.UseMiddleware<HttpRequestCorrelationMiddleware>(
-            app.Services.GetOptions<HttpRequestCorrelationOptions>()
+            app.Services.GetRequiredService<IOptions<HttpRequestCorrelationOptions>>()
         );
     }
 }

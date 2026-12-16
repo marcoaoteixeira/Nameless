@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Nameless.Auth.OAuth;
 using System.Net.Http.Headers;
 
@@ -23,7 +25,7 @@ public static class WebApplicationExtensions {
         ///     Maps Scalar (proxy) endpoint for OAuth token requests.
         /// </summary>
         public void MapScalarOAuthProxy() {
-            var options = app.Services.GetOptions<OAuthClientOptions>().Value;
+            var options = app.Services.GetRequiredService<IOptions<OAuthClientOptions>>().Value;
 
             app.MapPost(ScalarRoute, async (HttpContext httpContext, IHttpClientFactory httpClientFactory, CancellationToken cancellationToken) => {
                 var target = httpContext.Request.Query["scalar_url"].ToString();

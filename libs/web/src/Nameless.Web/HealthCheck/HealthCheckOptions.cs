@@ -5,7 +5,7 @@ namespace Nameless.Web.HealthCheck;
 /// <summary>
 ///     Health check configuration options.
 /// </summary>
-[ConfigurationSectionKey(SectionKey)]
+[ConfigurationOptions(SectionKey)]
 public record HealthCheckOptions {
     /// <summary>
     ///     The section key for this option.

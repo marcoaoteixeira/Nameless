@@ -21,7 +21,7 @@ public static class HttpContextExtensions {
         ///     otherwise, <see langword="false"/>.
         /// </returns>
         public bool TryGetCorrelationID([NotNullWhen(returnValue: true)] out string? output) {
-            return self.TryGetCorrelationID(TraceabilityDefaults.HttpRequestCorrelation.HeaderKey, out output);
+            return self.TryGetCorrelationID(HttpRequestCorrelationOptions.DefaultHeaderKey, out output);
         }
 
         /// <summary>

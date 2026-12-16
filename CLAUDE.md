@@ -19,11 +19,11 @@
 **Name**: NAMELESS
 **Default Branch**: main
 
-A collection of reusable, implementation-agnostic .NET libraries targeting **net10.0**.
+A collection of reusable, implementation-agnostic .NET libraries targeting **net11.0**.
 
 ## Tech Stack
 
-.NET 10, C# (latest version), ASPNET Core, WPF, Entity Framework Core
+.NET 11, C# (latest version), ASPNET Core, WPF, Entity Framework Core
 
 ## Common Commands
 

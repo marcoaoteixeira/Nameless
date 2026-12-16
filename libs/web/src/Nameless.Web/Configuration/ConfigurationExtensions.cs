@@ -14,12 +14,12 @@ internal static class ConfigurationExtensions {
         internal Dictionary<string, TPolicy> GetPolicies<TPolicy>() where TPolicy : class {
             if (self is null) { return []; }
 
-            var metadata = ConfigurationSectionKeyAttribute.GetMetadata<TPolicy>();
-            var section = self.GetSection(metadata.Key);
+            var attr = ConfigurationOptionsAttribute.GetFrom<TPolicy>();
+            var section = self.GetSection(attr.SectionKey);
 
             if (!section.Exists()) { return []; }
 
-            return metadata.UseChildren
+            return attr.UseChildren
                 ? section.GetChildren()
                          .ToDictionary(
                              keySelector: item => item.Key,

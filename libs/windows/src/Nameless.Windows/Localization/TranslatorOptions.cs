@@ -8,7 +8,7 @@ namespace Nameless.Windows.Localization;
 ///     Configuration options for the translator subsystem. Bound from the
 ///     <c>Translator</c> configuration section.
 /// </summary>
-[ConfigurationSectionKey(SectionKey)]
+[ConfigurationOptions(SectionKey)]
 public record TranslatorOptions {
     /// <summary>
     ///     Gets the configuration section key for the options.

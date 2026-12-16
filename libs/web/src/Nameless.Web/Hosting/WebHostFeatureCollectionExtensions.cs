@@ -61,7 +61,7 @@ internal static class WebHostFeatureCollectionExtensions {
                    .Add(new ScalarWebHostFeature())
 
                    // Register-only features.
-                   .Add(new DataProtectionWebHostFeature())
+                   .Add(new AppDataProtectionWebHostFeature())
                    .Add(new MediatorHostFeature())
                    .Add(new OpenTelemetryWebHostFeature())
                    .Add(new PeriodicWorkerHostFeature())

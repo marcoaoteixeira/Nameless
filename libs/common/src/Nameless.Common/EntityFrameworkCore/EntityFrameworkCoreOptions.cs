@@ -6,7 +6,7 @@ namespace Nameless.EntityFrameworkCore;
 /// <summary>
 ///     Configuration options for the Entity Framework Core integration.
 /// </summary>
-[ConfigurationSectionKey(SectionKey)]
+[ConfigurationOptions(SectionKey)]
 public record EntityFrameworkCoreOptions {
     /// <summary>
     ///     The section key for this option.

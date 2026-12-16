@@ -1,10 +1,10 @@
 ﻿using Microsoft.EntityFrameworkCore;
 
-namespace Nameless.EntityFrameworkCore;
+namespace Nameless.EntityFrameworkCore.Seeder;
 
 /// <summary>
 ///     Defines a database seeder that populates or migrates data during
-///     <see cref="Microsoft.EntityFrameworkCore.DbContext"/> initialization.
+///     <see cref="DbContext"/> initialization.
 /// </summary>
 public interface IDatabaseSeeder {
     /// <summary>

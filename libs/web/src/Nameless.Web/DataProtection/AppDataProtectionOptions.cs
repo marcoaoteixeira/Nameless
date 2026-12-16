@@ -5,7 +5,7 @@ namespace Nameless.Web.DataProtection;
 /// <summary>
 ///     Data protection configuration options.
 /// </summary>
-[ConfigurationSectionKey(SectionKey)]
+[ConfigurationOptions(SectionKey)]
 public sealed record AppDataProtectionOptions {
     /// <summary>
     ///     The section key for this option.

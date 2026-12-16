@@ -1,6 +1,7 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
+using Nameless.Configuration;
 using Nameless.Helpers;
 using Nameless.Workers;
 
@@ -15,7 +16,7 @@ public sealed class PeriodicWorkerHostFeature : HostFeature<PeriodicWorkerHostFe
         var options = ActionHelper.FromDelegate(ConfigureFeature)
                                   .WithAssemblies(context.Assemblies);
 
-        builder.Services.ConfigureOptionsFor<PeriodicWorkerOptions, PeriodicWorkerOptionsValidator>(
+        builder.Services.RegisterConfigurationOptions<PeriodicWorkerOptions, PeriodicWorkerOptionsValidator>(
             builder.Configuration
         );
 

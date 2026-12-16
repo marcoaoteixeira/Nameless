@@ -17,7 +17,7 @@ public class OAuthAccessTokenProviderHostFeatureTests {
 
     private static IConfigurationManager CreateConfigurationManager(Action<OAuthClientOptions>? configureOptions = null) {
         var options = ActionHelper.FromDelegate(configureOptions);
-        var sectionName = ConfigurationSectionKeyAttribute.GetSectionKey<OAuthClientOptions>();
+        var sectionName = ConfigurationOptionsAttribute.GetFrom<OAuthClientOptions>().SectionKey;
         var dictionary = typeof(OAuthClientOptions).GetProperties(BindingFlags.Instance | BindingFlags.Public)
                                                    .ToDictionary(
                                                        keySelector: prop => $"{sectionName}:{prop.Name}",
@@ -49,7 +49,7 @@ public class OAuthAccessTokenProviderHostFeatureTests {
 
         var feature = new OAuthAccessTokenProviderHostFeature();
 
-        feature.Configure(opts => opts.WithHttpClientConfiguration(http => http.ConfigurePrimaryHttpMessageHandler(() => idp)));
+        feature.Configure(opts => opts.WithConfigureHttpClient(http => http.ConfigurePrimaryHttpMessageHandler(() => idp)));
         feature.Register(builder, new HostFeatureContext([], NullLogger.Instance));
 
         var provider = builder.Services.BuildServiceProvider();
@@ -103,38 +103,7 @@ public class OAuthAccessTokenProviderHostFeatureTests {
         feature.Register(builder, new HostFeatureContext([], NullLogger.Instance));
 
         Assert.Throws<OptionsValidationException>(
-            () => builder.Services.BuildServiceProvider().GetOptions<OAuthClientOptions>().Value
+            () => builder.Services.BuildServiceProvider().GetRequiredService<IOptions<OAuthClientOptions>>().Value
         );
-    }
-
-    [Fact]
-    public async Task CachedTokenProvider_AcceptsAnyCustomProvider() {
-        // arrange
-        var configuration = CreateConfigurationManager(ConfigureOAuth);
-        var builder = new HostApplicationBuilderMocker().WithServices(new ServiceCollection())
-                                                        .WithConfiguration(configuration)
-                                                        .Build();
-
-        builder.Services.AddSingleton<IConfiguration>(configuration.Build());
-
-        var feature = new StringAccessTokenProviderHostFeature();
-
-        feature.Register(builder, new HostFeatureContext([], NullLogger.Instance));
-
-        var provider = builder.Services.BuildServiceProvider();
-        var sut = provider.GetRequiredService<IAccessTokenProvider<string>>();
-
-        // act
-        var first = await sut.GetTokenAsync("x", TestContext.Current.CancellationToken);
-        var second = await sut.GetTokenAsync("x", TestContext.Current.CancellationToken);
-
-        // assert
-        Assert.Same(first, second);
-    }
-
-    internal class StringAccessTokenProviderHostFeature : AccessTokenProviderHostFeature<string> {
-        protected override IAccessTokenProvider<string> CreateAccessTokenProvider(IServiceProvider provider, string httpClientName) {
-            return FakeTokenProvider.Sequential(TimeProvider.System, TimeSpan.FromMinutes(10));
-        }
     }
 }

@@ -5,7 +5,7 @@ namespace Nameless.Lucene;
 /// <summary>
 ///     Lucene Options
 /// </summary>
-[ConfigurationSectionKey(SectionKey)]
+[ConfigurationOptions(SectionKey)]
 public record LuceneOptions {
     /// <summary>
     ///     The section key for this option.

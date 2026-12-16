@@ -1,4 +1,4 @@
-﻿namespace Nameless.EntityFrameworkCore;
+﻿namespace Nameless.EntityFrameworkCore.Seeder;
 
 /// <summary>
 ///     Missing Database Seeder Resource Exception

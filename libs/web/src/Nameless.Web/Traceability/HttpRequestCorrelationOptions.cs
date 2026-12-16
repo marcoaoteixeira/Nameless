@@ -5,8 +5,10 @@ namespace Nameless.Web.Traceability;
 /// <summary>
 ///     HTTP request correlation options.
 /// </summary>
-[ConfigurationSectionKey(SectionKey)]
-public record HttpRequestCorrelationOptions {
+[ConfigurationOptions(SectionKey)]
+public sealed record HttpRequestCorrelationOptions {
+    internal static readonly string DefaultHeaderKey = "X-Correlation-ID";
+
     /// <summary>
     ///     The section key for this option.
     /// </summary>
@@ -15,7 +17,7 @@ public record HttpRequestCorrelationOptions {
     /// <summary>
     ///     Gets or sets the key used to store the correlation ID.
     /// </summary>
-    public string HeaderKey { get; init; } = TraceabilityDefaults.HttpRequestCorrelation.HeaderKey;
+    public string HeaderKey { get; init; } = DefaultHeaderKey;
 
     /// <summary>
     ///     Whether it should include the correlation ID value in the response

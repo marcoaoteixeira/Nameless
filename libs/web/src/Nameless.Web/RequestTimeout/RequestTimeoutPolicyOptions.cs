@@ -6,7 +6,7 @@ namespace Nameless.Web.RequestTimeout;
 /// <summary>
 ///     Request Timeout Policy.
 /// </summary>
-[ConfigurationSectionKey(SectionKey, UseChildren = true)]
+[ConfigurationOptions(SectionKey, UseChildren = true)]
 public record RequestTimeoutPolicyOptions {
     /// <summary>
     ///     The section key for this option.

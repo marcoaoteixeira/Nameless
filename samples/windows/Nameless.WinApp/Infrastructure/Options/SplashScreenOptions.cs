@@ -6,7 +6,7 @@ namespace Nameless.WinApp.Infrastructure.Options;
 /// <summary>
 ///     The Bootstrap warmup options.
 /// </summary>
-[ConfigurationSectionKey(SectionKey)]
+[ConfigurationOptions(SectionKey)]
 public sealed record SplashScreenOptions {
     /// <summary>
     ///     Gets the configuration section key for the options.

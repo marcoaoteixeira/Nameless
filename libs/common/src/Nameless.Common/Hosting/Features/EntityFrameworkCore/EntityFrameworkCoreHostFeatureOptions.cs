@@ -2,8 +2,8 @@
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Nameless.Contracts;
-using Nameless.EntityFrameworkCore;
 using Nameless.EntityFrameworkCore.Config;
+using Nameless.EntityFrameworkCore.Seeder;
 using Nameless.Registration;
 
 namespace Nameless.Hosting.Features.EntityFrameworkCore;

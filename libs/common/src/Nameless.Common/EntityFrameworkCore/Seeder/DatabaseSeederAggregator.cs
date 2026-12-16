@@ -4,7 +4,7 @@ using Nameless.Contracts;
 using Nameless.Logging;
 using Nameless.Registration;
 
-namespace Nameless.EntityFrameworkCore;
+namespace Nameless.EntityFrameworkCore.Seeder;
 
 /// <summary>
 ///     Database Seeder Aggregator.

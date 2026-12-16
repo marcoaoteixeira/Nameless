@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
+using Nameless.EntityFrameworkCore.Seeder;
 using Nameless.Hosting.Features.EntityFrameworkCore;
 
 namespace Nameless.EntityFrameworkCore;

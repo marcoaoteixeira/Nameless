@@ -29,9 +29,9 @@ public class PhysicalFileManagerHostFeatureOptions {
         Throws.When.NullOrWhiteSpace(path);
         Throws.When.PathIsNotRooted(path);
 
-        return !_roots.TryAdd(string.Empty, path)
-            ? throw new InvalidOperationException("Default root already defined.")
-            : this;
+        _roots[string.Empty] = path;
+
+        return this;
     }
 
     /// <summary>
@@ -53,8 +53,8 @@ public class PhysicalFileManagerHostFeatureOptions {
         Throws.When.NullOrWhiteSpace(path);
         Throws.When.PathIsNotRooted(path);
 
-        return !_roots.TryAdd(name, path)
-            ? throw new InvalidOperationException($"Root for '{name}' already defined.")
-            : this;
+        _roots[name] = path;
+
+        return this;
     }
 }

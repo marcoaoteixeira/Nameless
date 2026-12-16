@@ -1,6 +1,7 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
+using Nameless.Configuration;
 using Nameless.Helpers;
 using Nameless.Lucene;
 
@@ -15,7 +16,7 @@ public class LuceneHostFeature : HostFeature<LuceneHostFeatureOptions> {
         var options = ActionHelper.FromDelegate(ConfigureFeature)
                                   .WithAssemblies(context.Assemblies);
 
-        builder.Services.ConfigureOptionsFor<LuceneOptions, LuceneOptionsValidator>(
+        builder.Services.RegisterConfigurationOptions<LuceneOptions, LuceneOptionsValidator>(
             builder.Configuration
         );
 

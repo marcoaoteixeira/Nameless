@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Nameless.EntityFrameworkCore.Seeder;
 using Nameless.Testing.Tools.Mockers.Logging;
 
 namespace Nameless.EntityFrameworkCore;

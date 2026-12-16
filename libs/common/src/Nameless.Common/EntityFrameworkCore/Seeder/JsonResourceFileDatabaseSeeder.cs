@@ -4,7 +4,7 @@ using Microsoft.Extensions.Logging;
 using Nameless.EntityFrameworkCore.Entities;
 using Nameless.IO;
 
-namespace Nameless.EntityFrameworkCore;
+namespace Nameless.EntityFrameworkCore.Seeder;
 
 /// <summary>
 ///     JSON resource-based Database Seeder

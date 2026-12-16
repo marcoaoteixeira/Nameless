@@ -1,4 +1,6 @@
 ﻿using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Nameless.Auth.OAuth;
 using Scalar.AspNetCore;
 
@@ -20,7 +22,7 @@ public static class ScalarHttpSecurityOAuthHelper {
     public static void Configure(ScalarOptions opts, HttpContext ctx) {
         const string SecuritySchemeName = "OAuth";
 
-        var options = ctx.RequestServices.GetOptions<OAuthClientOptions>().Value;
+        var options = ctx.RequestServices.GetRequiredService<IOptions<OAuthClientOptions>>().Value;
 
         // Browser token calls go through the local proxy to avoid the identity server's
         // missing CORS headers.

@@ -4,7 +4,10 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
+using Nameless.Configuration;
 using Nameless.EntityFrameworkCore;
+using Nameless.EntityFrameworkCore.Seeder;
 using Nameless.Helpers;
 
 namespace Nameless.Hosting.Features.EntityFrameworkCore;
@@ -20,7 +23,7 @@ public class EntityFrameworkCoreHostFeature<TDbContext> : HostFeature<EntityFram
 
         var services = builder.Services;
 
-        services.ConfigureOptionsFor<EntityFrameworkCoreOptions, EntityFrameworkCoreOptionsValidator>(
+        services.RegisterConfigurationOptions<EntityFrameworkCoreOptions, EntityFrameworkCoreOptionsValidator>(
             builder.Configuration
         );
 
@@ -71,7 +74,7 @@ public class EntityFrameworkCoreHostFeature<TDbContext> : HostFeature<EntityFram
         // Aspire. Aspire will automatically inject the connection
         // strings in the "ConnectionStrings" configuration section
         // for the given resource name.
-        var options = provider.GetOptions<EntityFrameworkCoreOptions>().Value;
+        var options = provider.GetRequiredService<IOptions<EntityFrameworkCoreOptions>>().Value;
         var connStr = provider.GetRequiredService<IConfiguration>()
                               .GetConnectionString(options.ConnectionStringName);
 

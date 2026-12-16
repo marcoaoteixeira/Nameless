@@ -5,7 +5,7 @@ using Nameless.Logging;
 using System.Text;
 using Nameless.Contracts;
 
-namespace Nameless.EntityFrameworkCore;
+namespace Nameless.EntityFrameworkCore.Seeder;
 
 /// <summary>
 ///     Resource-based Database Seeder

@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore.Diagnostics;
+using Nameless.Contracts;
 using Nameless.EntityFrameworkCore.Entities;
 using EntityState = Microsoft.EntityFrameworkCore.EntityState;
 
@@ -17,7 +18,7 @@ public class AuditableSaveChangesInterceptor : SaveChangesInterceptor {
     ///     The time provider.
     /// </param>
     public AuditableSaveChangesInterceptor(TimeProvider timeProvider) {
-        _timeProvider = timeProvider;
+        _timeProvider = Throws.When.Null(timeProvider);
     }
 
     /// <inheritdoc />

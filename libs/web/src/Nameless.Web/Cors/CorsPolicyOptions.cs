@@ -5,7 +5,7 @@ namespace Nameless.Web.Cors;
 /// <summary>
 ///     Represents a CORS policy.
 /// </summary>
-[ConfigurationSectionKey(SectionKey, UseChildren = true)]
+[ConfigurationOptions(SectionKey, UseChildren = true)]
 public record CorsPolicyOptions {
     /// <summary>
     ///     The section key for this option.

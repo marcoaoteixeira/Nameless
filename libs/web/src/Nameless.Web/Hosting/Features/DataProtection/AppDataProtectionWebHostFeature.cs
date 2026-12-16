@@ -11,7 +11,7 @@ namespace Nameless.Web.Hosting.Features.DataProtection;
 ///     Registers data protection, configured through
 ///     <see cref="AppDataProtectionOptions"/>.
 /// </summary>
-public class DataProtectionWebHostFeature : HostFeature {
+public class AppDataProtectionWebHostFeature : HostFeature {
     /// <inheritdoc />
     public override void Register(IHostApplicationBuilder builder, HostFeatureContext context) {
         var options = builder.Configuration
