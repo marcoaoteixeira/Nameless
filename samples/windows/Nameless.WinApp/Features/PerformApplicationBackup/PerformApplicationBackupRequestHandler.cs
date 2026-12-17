@@ -178,7 +178,9 @@ public class PerformApplicationBackupRequestHandler : IRequestHandler<PerformApp
             Constants.BackupRecovery.AppConfigFileName
         );
 
-        configFile.Copy(destinationPath, overwrite: true);
+        // IFile.Copy takes a path relative to the file manager root; the
+        // destination here is absolute, like the other copies in this handler.
+        SysFile.Copy(configFile.Path, destinationPath, overwrite: true);
     }
 
     private async Task BackupDatabaseAsync(IDirectory tempDirectory, CancellationToken cancellationToken) {
