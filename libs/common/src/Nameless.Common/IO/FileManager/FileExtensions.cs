@@ -1,4 +1,4 @@
-﻿namespace Nameless.IO;
+﻿namespace Nameless.IO.FileManager;
 
 /// <summary>
 ///     <see cref="IFile"/> extension methods.

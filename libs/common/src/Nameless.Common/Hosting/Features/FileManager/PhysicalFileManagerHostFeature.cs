@@ -1,8 +1,8 @@
 ﻿using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Nameless.Helpers;
-using Nameless.IO;
-using Nameless.IO.Physical;
+using Nameless.IO.FileManager;
+using Nameless.IO.FileManager.Physical;
 
 namespace Nameless.Hosting.Features.FileManager;
 

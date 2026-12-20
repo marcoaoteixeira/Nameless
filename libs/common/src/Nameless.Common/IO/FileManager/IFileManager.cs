@@ -1,4 +1,4 @@
-﻿namespace Nameless.IO;
+﻿namespace Nameless.IO.FileManager;
 
 /// <summary>
 ///     Represents a file system provider.

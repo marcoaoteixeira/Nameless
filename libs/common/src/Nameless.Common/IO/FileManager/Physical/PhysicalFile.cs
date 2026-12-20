@@ -1,6 +1,6 @@
 ﻿using System.Diagnostics;
 
-namespace Nameless.IO.Physical;
+namespace Nameless.IO.FileManager.Physical;
 
 /// <summary>
 ///     Default implementation of <see cref="IFile"/>.

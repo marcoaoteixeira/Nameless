@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
-using Nameless.IO.Physical;
+using Nameless.IO.FileManager.Physical;
 using Nameless.Lucene;
 using Nameless.ObjectModel;
 using Nameless.Testing.Tools.IO;

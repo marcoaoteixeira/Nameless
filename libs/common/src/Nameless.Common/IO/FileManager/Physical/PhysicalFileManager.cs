@@ -1,6 +1,6 @@
 ﻿using Nameless.Contracts;
 
-namespace Nameless.IO.Physical;
+namespace Nameless.IO.FileManager.Physical;
 
 /// <summary>
 ///     Default implementation of <see cref="IFileManager"/>.
@@ -26,7 +26,7 @@ public class PhysicalFileManager : IFileManager {
     public PhysicalFileManager(string root) {
         Throws.When.NullOrWhiteSpace(root);
         Throws.When.PathIsNotRooted(root);
-
+        
         Root = PathHelper.RemoveTrailingSlash(
             SysPath.GetFullPath(
                 PathHelper.Normalize(root)
@@ -36,14 +36,11 @@ public class PhysicalFileManager : IFileManager {
 
     /// <inheritdoc />
     /// <exception cref="ArgumentException">
-    ///     if <paramref name="relativePath"/> is absolute or
-    ///     has one or more invalid path chars.
+    ///     if <paramref name="relativePath"/> is absolute, has one or
+    ///     more invalid path chars or escapes the root.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     ///     If <paramref name="relativePath"/> is <see langword="null"/>.
-    /// </exception>
-    /// <exception cref="RelativePathException">
-    ///     If unable to resolve the relative path.
     /// </exception>
     public IDirectory GetDirectory(string relativePath) {
         var path = GetFullPath(relativePath);
@@ -54,14 +51,11 @@ public class PhysicalFileManager : IFileManager {
 
     /// <inheritdoc />
     /// <exception cref="ArgumentException">
-    ///     if <paramref name="relativePath"/> is absolute or
-    ///     has one or more invalid path chars.
+    ///     if <paramref name="relativePath"/> is absolute, has one or
+    ///     more invalid path chars or escapes the root.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     ///     If <paramref name="relativePath"/> is <see langword="null"/>.
-    /// </exception>
-    /// <exception cref="RelativePathException">
-    ///     If unable to resolve the relative path.
     /// </exception>
     public IFile GetFile(string relativePath) {
         var path = GetFullPath(relativePath);
@@ -72,14 +66,11 @@ public class PhysicalFileManager : IFileManager {
 
     /// <inheritdoc />
     /// <exception cref="ArgumentException">
-    ///     if <paramref name="relativePath"/> is absolute or
-    ///     has one or more invalid path chars.
+    ///     if <paramref name="relativePath"/> is absolute, has one or
+    ///     more invalid path chars or escapes the root.
     /// </exception>
     /// <exception cref="ArgumentNullException">
     ///     If <paramref name="relativePath"/> is <see langword="null"/>.
-    /// </exception>
-    /// <exception cref="RelativePathException">
-    ///     If unable to resolve the relative path.
     /// </exception>
     public string GetFullPath(string relativePath) {
         Throws.When.Null(relativePath);
@@ -88,12 +79,13 @@ public class PhysicalFileManager : IFileManager {
         Throws.When.PathNavigatesAboveRoot(relativePath);
         
         var path = SysPath.GetFullPath(
-            SysPath.Combine(Root, relativePath)
+            relativePath,
+            Root
         );
 
         // Defense in depth: Throws.When.PathNavigatesAboveRoot already
         // rejects traversal segments, but the final path must never
         // leave the root.
-        return Throws.When.PathUnderneathRoot(Root, relativePath, path);
+        return Throws.When.PathUnderneathRoot(path, Root, nameof(relativePath));
     }
 }

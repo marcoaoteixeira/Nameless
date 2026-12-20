@@ -1,8 +1,8 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using Nameless.Application;
-using Nameless.IO;
-using Nameless.IO.Physical;
+using Nameless.IO.FileManager;
+using Nameless.IO.FileManager.Physical;
 using Nameless.Testing.Tools.Attributes;
 using Nameless.Testing.Tools.IO;
 using System.IO;

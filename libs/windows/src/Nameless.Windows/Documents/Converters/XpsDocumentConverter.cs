@@ -3,6 +3,7 @@ using System.Text;
 using Microsoft.Extensions.Logging;
 using Nameless.Contracts;
 using Nameless.IO;
+using Nameless.IO.FileManager;
 using Nameless.ObjectModel;
 using Nameless.Windows.Office;
 

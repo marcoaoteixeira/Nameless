@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
 using Lucene.Net.Documents;
 using Microsoft.Extensions.Options;
-using Nameless.IO.Physical;
+using Nameless.IO.FileManager.Physical;
 using Nameless.Lucene.ObjectModel;
 using Nameless.Testing.Tools.IO;
 using Nameless.Testing.Tools.Mockers.Logging;

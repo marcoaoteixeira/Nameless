@@ -1,6 +1,6 @@
 ﻿using Nameless.Contracts;
 using Nameless.IO;
-using Nameless.IO.Physical;
+using Nameless.IO.FileManager.Physical;
 
 namespace Nameless.Hosting.Features.FileManager;
 

@@ -1,8 +1,8 @@
-﻿using System.Diagnostics;
-using Microsoft.Extensions.FileSystemGlobbing;
+﻿using Microsoft.Extensions.FileSystemGlobbing;
 using Nameless.Contracts;
+using System.Diagnostics;
 
-namespace Nameless.IO.Physical;
+namespace Nameless.IO.FileManager.Physical;
 
 /// <summary>
 ///     Default implementation of <see cref="IDirectory"/>.

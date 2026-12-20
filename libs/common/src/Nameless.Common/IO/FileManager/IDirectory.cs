@@ -1,4 +1,4 @@
-﻿namespace Nameless.IO;
+﻿namespace Nameless.IO.FileManager;
 
 /// <summary>
 ///     Defines a directory in the file system.

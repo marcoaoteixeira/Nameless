@@ -6,7 +6,7 @@ using Lucene.Net.Store;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Nameless.Contracts;
-using Nameless.IO;
+using Nameless.IO.FileManager;
 using Nameless.Lucene.Collections;
 using Nameless.Lucene.Empty;
 using Nameless.Lucene.ObjectModel;

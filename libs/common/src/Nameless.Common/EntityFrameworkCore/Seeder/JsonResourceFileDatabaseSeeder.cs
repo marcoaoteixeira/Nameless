@@ -2,7 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Nameless.EntityFrameworkCore.Entities;
-using Nameless.IO;
+using Nameless.IO.FileManager;
 
 namespace Nameless.EntityFrameworkCore.Seeder;
 

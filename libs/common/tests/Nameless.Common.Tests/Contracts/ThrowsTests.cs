@@ -546,6 +546,108 @@ public class ThrowsTests {
         Assert.Throws<ArgumentException>(() => Throws.When.Negative(TimeSpan.FromSeconds(-1)));
     }
 
+    // ─── PathUnderneathRoot ─────────────────────────────────────────────────
+
+    private static readonly string PathRoot = SysPath.Combine(SysPath.GetTempPath(), "root");
+
+    [Fact]
+    public void PathUnderneathRoot_WithPathInsideRoot_ReturnsValue() {
+        // arrange
+        var path = SysPath.Combine(PathRoot, "folder", "file.txt");
+
+        // act
+        var result = Throws.When.PathUnderneathRoot(path, PathRoot);
+
+        // assert
+        Assert.Equal(path, result);
+    }
+
+    [Fact]
+    public void PathUnderneathRoot_WithPathEqualToRoot_ReturnsValue() {
+        // act
+        var result = Throws.When.PathUnderneathRoot(PathRoot, PathRoot);
+
+        // assert
+        Assert.Equal(PathRoot, result);
+    }
+
+    [Fact]
+    public void PathUnderneathRoot_WithRootEndingInSeparator_ReturnsValue() {
+        // arrange
+        var root = PathRoot + SysPath.DirectorySeparatorChar;
+        var path = SysPath.Combine(PathRoot, "file.txt");
+
+        // act
+        var result = Throws.When.PathUnderneathRoot(path, root);
+
+        // assert
+        Assert.Equal(path, result);
+    }
+
+    [Fact]
+    public void PathUnderneathRoot_WithVolumeRoot_ReturnsValue() {
+        // arrange
+        var root = SysPath.GetPathRoot(PathRoot)!;
+
+        // act
+        var result = Throws.When.PathUnderneathRoot(PathRoot, root);
+
+        // assert
+        Assert.Equal(PathRoot, result);
+    }
+
+    [Fact]
+    public void PathUnderneathRoot_WithSiblingSharingRootPrefix_ThrowsArgumentException() {
+        // arrange
+        var path = SysPath.Combine(PathRoot + "2", "file.txt");
+
+        // act & assert
+        Assert.Throws<ArgumentException>(() => Throws.When.PathUnderneathRoot(path, PathRoot));
+    }
+
+    [Fact]
+    public void PathUnderneathRoot_WithPathOutsideRoot_ThrowsArgumentException() {
+        // arrange
+        var path = SysPath.Combine(SysPath.GetTempPath(), "other", "file.txt");
+
+        // act & assert
+        Assert.Throws<ArgumentException>(() => Throws.When.PathUnderneathRoot(path, PathRoot));
+    }
+
+    // ─── PathIsRooted / PathIsNotRooted ─────────────────────────────────────
+
+    private const string RelativePath = "folder/file.txt";
+
+    [Fact]
+    public void PathIsRooted_WithRelativePath_ReturnsValue() {
+        // act
+        var result = Throws.When.PathIsRooted(RelativePath);
+
+        // assert
+        Assert.Equal(RelativePath, result);
+    }
+
+    [Fact]
+    public void PathIsRooted_WithRootedPath_ThrowsArgumentException() {
+        // act & assert
+        Assert.Throws<ArgumentException>(() => Throws.When.PathIsRooted(PathRoot));
+    }
+
+    [Fact]
+    public void PathIsNotRooted_WithRootedPath_ReturnsValue() {
+        // act
+        var result = Throws.When.PathIsNotRooted(PathRoot);
+
+        // assert
+        Assert.Equal(PathRoot, result);
+    }
+
+    [Fact]
+    public void PathIsNotRooted_WithRelativePath_ThrowsArgumentException() {
+        // act & assert
+        Assert.Throws<ArgumentException>(() => Throws.When.PathIsNotRooted(RelativePath));
+    }
+
     // ─── test doubles ────────────────────────────────────────────────────────
 
     private abstract class AbstractBase { }

@@ -2,7 +2,7 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Nameless.Contracts;
-using Nameless.IO;
+using Nameless.IO.FileManager;
 
 namespace Nameless.Lucene;
 
