@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Nameless.Contracts;
 using Nameless.IO;
+using Nameless.IO.FileManager;
 using Nameless.Lucene;
 using Nameless.Mediator.Requests;
 using Nameless.ObjectModel;

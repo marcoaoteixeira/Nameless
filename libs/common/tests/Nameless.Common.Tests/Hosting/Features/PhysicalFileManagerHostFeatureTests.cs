@@ -1,7 +1,7 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Nameless.Hosting.Features.FileManager;
-using Nameless.IO;
+using Nameless.IO.FileManager;
 using Nameless.Testing.Tools.Mockers.Hosting;
 
 namespace Nameless.Hosting.Features;

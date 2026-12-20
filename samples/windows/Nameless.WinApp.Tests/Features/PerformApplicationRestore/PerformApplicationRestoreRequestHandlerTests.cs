@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Moq;
 using Nameless.Application;
-using Nameless.IO.Physical;
+using Nameless.IO.FileManager.Physical;
 using Nameless.Lucene;
 using Nameless.Testing.Tools.IO;
 using Nameless.WinApp.Data;

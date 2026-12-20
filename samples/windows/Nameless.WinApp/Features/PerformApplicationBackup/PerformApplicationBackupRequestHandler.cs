@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Nameless.Application;
 using Nameless.Contracts;
-using Nameless.IO;
+using Nameless.IO.FileManager;
 using Nameless.Lucene;
 using Nameless.Mediator.Requests;
 using Nameless.WinApp.Data;
