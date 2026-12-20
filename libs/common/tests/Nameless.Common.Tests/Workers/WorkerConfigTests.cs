@@ -98,10 +98,10 @@ public class WorkerConfigTests {
 
         // act
         await worker.StartAsync(ct);
-        await Task.Delay(200, ct);
 
-        // assert
+        // assert: ExecuteAsync runs in the background, so wait for it to finish
         Assert.NotNull(worker.ExecuteTask);
+        await worker.ExecuteTask.WaitAsync(TimeSpan.FromSeconds(5), ct);
         Assert.True(worker.ExecuteTask.IsCompletedSuccessfully);
         Assert.False(workCalled);
 
@@ -123,15 +123,12 @@ public class WorkerConfigTests {
         // act
         await worker.StartAsync(ct);
 
-        // give background task time to fault
-        await Task.Delay(200, ct);
-
-        // assert: the background ExecuteTask is faulted with OptionsValidationException
+        // assert: the background ExecuteTask faults with OptionsValidationException
         Assert.NotNull(worker.ExecuteTask);
-        Assert.True(worker.ExecuteTask.IsFaulted);
-        Assert.IsType<OptionsValidationException>(
-            worker.ExecuteTask.Exception!.InnerExceptions[0]
+        await Assert.ThrowsAsync<OptionsValidationException>(
+            () => worker.ExecuteTask.WaitAsync(TimeSpan.FromSeconds(5), ct)
         );
+        Assert.True(worker.ExecuteTask.IsFaulted);
 
         worker.Dispose();
     }
